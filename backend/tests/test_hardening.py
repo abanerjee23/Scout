@@ -6,9 +6,9 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from scout import create_app
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
-from unloop import create_app
 
 from scripts.postgres_test_support import ROOT, isolated_database, isolated_schema
 
@@ -90,7 +90,7 @@ def test_hardening_upgrade_backfill_downgrade_reupgrade(postgres):
             create_app(
                 {
                     "DATABASE_URL": url,
-                    "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+                    "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                     "APP_ORIGIN": ORIGIN,
                     "SESSION_COOKIE_SECURE": "true",
                 }
@@ -143,7 +143,7 @@ def test_hardening_upgrade_backfill_downgrade_reupgrade(postgres):
             create_app(
                 {
                     "DATABASE_URL": url,
-                    "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+                    "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                     "APP_ORIGIN": ORIGIN,
                     "SESSION_COOKIE_SECURE": "true",
                 }
@@ -161,7 +161,7 @@ def test_migration_missing_employee_fails_atomically(postgres):
             create_app(
                 {
                     "DATABASE_URL": url,
-                    "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+                    "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                     "APP_ORIGIN": ORIGIN,
                     "SESSION_COOKIE_SECURE": "true",
                 }
@@ -201,9 +201,9 @@ def test_read_requests_do_not_wait_for_a_mutation_owner_lock(client, postgres):
     """Polling reads cannot occupy the whole thread pool waiting on one session lock."""
     from concurrent.futures import ThreadPoolExecutor
 
+    from scout.models import DemoSession
     from sqlalchemy import select
     from sqlalchemy.orm import Session
-    from unloop.models import DemoSession
 
     assert (
         client.post("/api/session", json={}, headers={"Origin": "https://testserver"}).status_code

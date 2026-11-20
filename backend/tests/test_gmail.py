@@ -9,11 +9,10 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-from unloop import create_app
-from unloop.gmail import active_token, cleanup_expired, run_scan_once
-from unloop.gmail_provider import MAILBOX, GmailFailure, GmailSettings, GoogleAdapter
-from unloop.models import (
+from scout import create_app
+from scout.gmail import active_token, cleanup_expired, run_scan_once
+from scout.gmail_provider import MAILBOX, GmailFailure, GmailSettings, GoogleAdapter
+from scout.models import (
     DemoSession,
     Document,
     DocumentBytes,
@@ -24,6 +23,7 @@ from unloop.models import (
     GmailScan,
     Report,
 )
+from sqlalchemy import func, select
 
 from backend.tests.test_evidence import ORIGIN, image_bytes, report_and_headers
 
@@ -504,7 +504,7 @@ def test_oauth_state_guards_before_exchange(gmail_client, postgres, app_config, 
 
 
 def test_storage_budget_is_atomic_and_dedup_still_reuses_existing(client, postgres, monkeypatch):
-    import unloop.evidence as evidence
+    import scout.evidence as evidence
 
     from backend.tests.test_evidence import upload
 
@@ -534,9 +534,9 @@ def test_actual_scan_process_crash_reclaims_lease_without_duplicate_imports(gmai
     run_scan_once(postgres[1], settings, adapter)
     script = """
 import os
-from unloop.database import postgres_engine
-from unloop.gmail import claim_scan
-engine=postgres_engine(os.environ['DATABASE_URL'],schema=os.environ['UNLOOP_TEST_SCHEMA'])
+from scout.database import postgres_engine
+from scout.gmail import claim_scan
+engine=postgres_engine(os.environ['DATABASE_URL'],schema=os.environ['SCOUT_TEST_SCHEMA'])
 assert claim_scan(engine) is not None
 os._exit(7)
 """
@@ -545,7 +545,7 @@ os._exit(7)
         env={
             **os.environ,
             "DATABASE_URL": postgres[0],
-            "UNLOOP_TEST_SCHEMA": isolated_schema(postgres[1]),
+            "SCOUT_TEST_SCHEMA": isolated_schema(postgres[1]),
         },
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -568,15 +568,15 @@ os._exit(7)
 
 
 def test_production_schema_transport_is_fail_closed(postgres):
+    from scout.database import Settings, postgres_engine, validated_schema
     from sqlalchemy.exc import OperationalError
-    from unloop.database import Settings, postgres_engine, validated_schema
 
     with pytest.raises(ValueError):
         validated_schema("unloop_app")
     with pytest.raises(ValueError):
         Settings.load(
             {
-                "UNLOOP_ENV": "production",
+                "SCOUT_ENV": "production",
                 "APP_ORIGIN": "https://example.com",
                 "DATABASE_SCHEMA": "public",
             }
@@ -593,7 +593,7 @@ def test_production_schema_transport_is_fail_closed(postgres):
 
 
 def test_upload_concurrency_capacity_rejects_without_writes(client, postgres):
-    from unloop.evidence import UPLOAD_SLOTS
+    from scout.evidence import UPLOAD_SLOTS
 
     from backend.tests.test_evidence import upload
 
@@ -691,7 +691,7 @@ def test_search_truncation_processes_all_fifteen_ids_when_files_not_limit(gmail_
 def test_actual_client_tls_flag(flag):
     from types import SimpleNamespace
 
-    from unloop.database import verify_client_tls
+    from scout.database import verify_client_tls
 
     pgconn = SimpleNamespace() if flag == "missing" else SimpleNamespace(ssl_in_use=flag)
     connection = SimpleNamespace(
@@ -812,7 +812,7 @@ def test_inline_original_provenance_dedup_reopen(gmail_client, postgres, app_con
     # Reopen in two actual API OS processes, not an in-memory fixture response.
     for _ in range(2):
         with api_process(
-            app_config["DATABASE_URL"], port, schema=app_config["UNLOOP_TEST_SCHEMA"]
+            app_config["DATABASE_URL"], port, schema=app_config["SCOUT_TEST_SCHEMA"]
         ) as origin:
             with httpx.Client(
                 base_url=origin, headers={"Cookie": "unloop_demo=" + client.cookies["unloop_demo"]}
@@ -868,7 +868,7 @@ def test_inline_and_external_named_parts_over_fake_http(monkeypatch):
     adapter = GoogleAdapter(None)
     _, parts = adapter.message("synthetic", "message1")
     inline = next(part for part in parts if part["id"] == "inline:0.1")
-    from unloop.gmail_provider import decode_attachment
+    from scout.gmail_provider import decode_attachment
 
     assert decode_attachment(inline["data"], inline["size"]) == raw
     assert adapter.attachment("synthetic", "message1", "real-id") == raw
@@ -887,7 +887,7 @@ def test_inline_and_external_named_parts_over_fake_http(monkeypatch):
     ],
 )
 def test_origin_rejects_non_origin_components(origin):
-    from unloop.database import Settings
+    from scout.database import Settings
 
     with pytest.raises(ValueError, match="APP_ORIGIN"):
         Settings.load({"APP_ORIGIN": origin})
@@ -896,7 +896,7 @@ def test_origin_rejects_non_origin_components(origin):
 def test_production_tls_diagnostics_redact_driver_failure():
     from types import SimpleNamespace
 
-    from unloop.database import postgres_engine, verify_client_tls
+    from scout.database import postgres_engine, verify_client_tls
 
     def fail():
         raise ValueError("postgresql://user:private-password@private-host/db")

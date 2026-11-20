@@ -33,7 +33,7 @@ Earlier full tests caught stale Phase 1B readiness/table expectations; those wer
 
 ## Lead-review follow-up
 
-Initial published commit `69f582abb4364f8f98cece00b9b2ab53c4476f76`, draft [PR #3](https://github.com/abanerjee23/UnLoop/pull/3), passed [hosted run 37679353634](https://github.com/abanerjee23/UnLoop/actions/runs/37679353634): 226 backend / 10 browser, zero skips; live Supabase deliberately skipped.
+Initial published commit `69f582abb4364f8f98cece00b9b2ab53c4476f76`, draft [PR #3](https://github.com/abanerjee23/Scout/pull/3), passed [hosted run 37679353634](https://github.com/abanerjee23/Scout/actions/runs/37679353634): 226 backend / 10 browser, zero skips; live Supabase deliberately skipped.
 
 Named JPEG/PNG/PDF parts now support inline `body.data` and external attachment retrieval through the same strict base64/size/parser/storage pipeline. External provenance retains the real attachment ID; inline provenance uses the disjoint `inline:<partId>` namespace (`inline:root` for the root part). Full-message JSON is bounded at 57 MiB to accommodate a 40 MiB base64 payload plus framing; actual imports retain 10 MiB/file, ten files and 40 MiB total limits. Malformed named attachments are skipped without losing supported siblings; unnamed body text remains excluded.
 

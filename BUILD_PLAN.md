@@ -1,4 +1,4 @@
-# Unloop — Phased Build Plan
+# Scout — Phased Build Plan
 
 Updated: 7 October 2026  
 Owner: Abhinav  
@@ -12,9 +12,9 @@ First meaningful milestone:
 
 Phases 1–2 deliver this. Air, Ground Transport, policy Q&A, explicit submission, manager partial approval, optional Teams context and the approved-data API remain in the fuller scope. The Employee/Manager toggle replaces app login/logout. Report creation no longer requests manager details. Correction learning is excluded. The manager directly controls partial release after submission; an employee-led linked-report split is not required for that action.
 
-Sources of truth: [vision](Unloop_Vision.md), [architecture](Architecture.md), [synthetic policy](docs/policy/Synthetic_T&E_Policy.md), [A1 contract](docs/agents/Receipt_Extraction_Agent.md), [Gmail design](docs/integrations/GMAIL.md) and [iteration log](docs/product/PRODUCT_ITERATION_LOG.md). Previous documents/diagrams are historical snapshots in [archive](archive/README.md). The separate hackathon source plan remains reference-only and unchanged.
+Sources of truth: [vision](Scout_Vision.md), [architecture](Architecture.md), [synthetic policy](docs/policy/Synthetic_T&E_Policy.md), [A1 contract](docs/agents/Receipt_Extraction_Agent.md), [Gmail design](docs/integrations/GMAIL.md) and [iteration log](docs/product/PRODUCT_ITERATION_LOG.md). Previous documents/diagrams are historical snapshots in [archive](archive/README.md). The separate hackathon source plan remains reference-only and unchanged.
 
-Use **Build → Test → Commit → Push → Check CI → Repeat** for delivery to [abanerjee23/UnLoop](https://github.com/abanerjee23/UnLoop). GitHub publication is the requested shipping step; Railway deployment is tracked separately. The [delivery workflow](docs/product/DELIVERY_WORKFLOW.md) defines smaller Phase 1 increments and the publication gates.
+Use **Build → Test → Commit → Push → Check CI → Repeat** for delivery to [abanerjee23/Scout](https://github.com/abanerjee23/Scout). GitHub publication is the requested shipping step; Railway deployment is tracked separately. The [delivery workflow](docs/product/DELIVERY_WORKFLOW.md) defines smaller Phase 1 increments and the publication gates.
 
 Within each increment use **Build → Validate → Improve → Repeat**. Record the hypothesis before each deliberate increment, its results and the decision afterwards. Do not claim provider integration from mocked calls or quality from fixture validation. Estimate later phases from actual early-phase effort rather than inventing calendar dates.
 
@@ -113,7 +113,7 @@ Finalize a read-only API for approved release snapshots, with stable report/expe
 
 Deploy Flask serving built React and a worker from the same codebase on Railway against Supabase PostgreSQL. Configure HTTPS OAuth callbacks, server secrets, migrations, health/worker diagnostics and recovery. Verify real Gmail, uploads, extraction, both FX adapters, contextual policy help, submission, manager partial approval and API access in the hosted environment. Recheck session isolation, consent, token refresh/revocation, stale jobs and source versions.
 
-Run final held-out regression, record cost/latency and compare active user time on matched manual/Unloop tasks. Demonstrate a measurable iteration with baseline/change/result and disclose synthetic inputs, simulated specialist handling and remaining limitations. Provide run instructions and a portfolio case study focused on judgment and evidence.
+Run final held-out regression, record cost/latency and compare active user time on matched manual/Scout tasks. Demonstrate a measurable iteration with baseline/change/result and disclose synthetic inputs, simulated specialist handling and remaining limitations. Provide run instructions and a portfolio case study focused on judgment and evidence.
 
 **Done when:** a reviewer can open/run the hosted app, complete the core journey and inspect evidence; approved releases are stable and recoverable; remaining unmet critical gates are recorded as blockers rather than hidden by synthetic success.
 

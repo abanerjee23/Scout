@@ -5,10 +5,10 @@ import json
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from unloop.meal_policy import MealPolicy
-from unloop.policy_index import GuidanceUnavailable
-from unloop.policy_questions import accept_answer
-from unloop.policy_registry import registry
+from scout.meal_policy import MealPolicy
+from scout.policy_index import GuidanceUnavailable
+from scout.policy_questions import accept_answer
+from scout.policy_registry import registry
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = ("rag", "fullContext")

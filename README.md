@@ -77,7 +77,7 @@ Confirm the report details, upload a sample receipt and inspect its evidence. Ex
 
 | Read next | What you will find |
 | --- | --- |
-| [Product vision](Unloop_Vision.md) | Users, scope, journeys and product boundaries |
+| [Product vision](Scout_Vision.md) | Users, scope, journeys and product boundaries |
 | [Product case study](docs/product/PORTFOLIO_CASE_STUDY.md) | Product decisions, tradeoffs and evidence from iteration |
 | [Iteration log](docs/product/PRODUCT_ITERATION_LOG.md) | Hypotheses, results and decisions |
 | [Architecture](Architecture.md) | System design and trust boundaries |

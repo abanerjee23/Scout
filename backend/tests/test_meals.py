@@ -6,13 +6,13 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from scout.expense_worker import claim_expense, finish_expense, run_expense_once
+from scout.extraction import A1Settings, AgentsExtractor, ExtractionFailure
+from scout.fx import FxPending, HistoricalFx
+from scout.meal_policy import MealPolicy
+from scout.models import Expense, ExpenseJob, ExtractionSuggestion, ModelBudget
+from scout.worker import run_once
 from sqlalchemy import func, select, text
-from unloop.expense_worker import claim_expense, finish_expense, run_expense_once
-from unloop.extraction import A1Settings, AgentsExtractor, ExtractionFailure
-from unloop.fx import FxPending, HistoricalFx
-from unloop.meal_policy import MealPolicy
-from unloop.models import Expense, ExpenseJob, ExtractionSuggestion, ModelBudget
-from unloop.worker import run_once
 
 from backend.tests.test_contracts import supported
 from backend.tests.test_evidence import image_bytes, report_and_headers, upload
@@ -428,7 +428,7 @@ def test_cross_report_conflict_requires_explicit_selection(client, postgres, mea
 
 def test_cross_owner_manager_csrf_and_origin_exclusion(client, postgres, meal, app_config):
     from fastapi.testclient import TestClient
-    from unloop import create_app
+    from scout import create_app
 
     from backend.tests.test_evidence import ORIGIN
 
@@ -581,14 +581,14 @@ def test_multiple_receipts_issue_does_not_become_permission(client, postgres, me
 
 @pytest.mark.parametrize("rate", ["NaN", "Infinity", "0", "-1", "oops"])
 def test_fx_positive_finite_validation(rate):
-    from unloop.fx import positive
+    from scout.fx import positive
 
     with pytest.raises(FxPending):
         positive(rate)
 
 
 def test_saved_fx_precedence_and_wrong_adapter_date(client, postgres, meal):
-    from unloop.models import FxObservation
+    from scout.models import FxObservation
 
     with postgres[1].begin() as db:
         for provider, rate, source in [
@@ -668,7 +668,7 @@ def test_concurrent_claims_only_one_worker_and_duplicate_api_create(client, post
 
 
 def test_gmail_imported_original_enters_the_same_expense_pipeline(gmail_client, postgres):
-    from unloop.gmail import run_scan_once
+    from scout.gmail import run_scan_once
 
     from backend.tests.test_gmail import connected, scan
 
@@ -777,7 +777,7 @@ def test_expense_original_and_calculation_survive_real_api_process_restart(
     for _ in range(2):
         with (
             api_process(
-                app_config["DATABASE_URL"], port, schema=app_config["UNLOOP_TEST_SCHEMA"]
+                app_config["DATABASE_URL"], port, schema=app_config["SCOUT_TEST_SCHEMA"]
             ) as origin,
             httpx.Client(
                 base_url=origin, headers={"Cookie": "unloop_demo=" + client.cookies["unloop_demo"]}
@@ -799,12 +799,12 @@ def test_real_expense_worker_crash_reclaim_without_paid_calls(client, postgres, 
     environment = {
         **os.environ,
         "DATABASE_URL": postgres[0],
-        "UNLOOP_TEST_SCHEMA": isolated_schema(postgres[1]),
+        "SCOUT_TEST_SCHEMA": isolated_schema(postgres[1]),
         "A1_ENABLED": "false",
     }
     code = (
-        "from unloop.database import Settings,postgres_engine; "
-        "from unloop.expense_worker import claim_expense; import os; s=Settings.load(); "
+        "from scout.database import Settings,postgres_engine; "
+        "from scout.expense_worker import claim_expense; import os; s=Settings.load(); "
         "e=postgres_engine(s.database_url,schema=s.database_schema); "
         "c=claim_expense(e); os._exit(7 if c else 8)"
     )
@@ -826,7 +826,7 @@ def test_real_expense_worker_crash_reclaim_without_paid_calls(client, postgres, 
         )
     assert (
         subprocess.run(
-            [sys.executable, "-m", "unloop.worker", "--queue", "expenses", "--once"],
+            [sys.executable, "-m", "scout.worker", "--queue", "expenses", "--once"],
             env=environment,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -908,7 +908,7 @@ def test_fx_wrong_fallback_date_and_malformed_snapshot_are_pending(monkeypatch):
 def test_fx_observation_boundary_rejects_wrong_date_pair_source_and_rate():
     from datetime import date
 
-    from unloop.fx import validate_observation
+    from scout.fx import validate_observation
 
     base = {
         "currency": "EUR",
@@ -1180,7 +1180,7 @@ def test_choose_rejects_ineligible_direct_calls_without_peer_writes(
 
 
 def test_arithmetic_reuse_has_active_revision_and_immutable_source_result(client, postgres, meal):
-    from unloop.models import ExpenseCalculation, ExpenseRevision
+    from scout.models import ExpenseCalculation, ExpenseRevision
 
     _, headers, _, item = meal
     assert run(postgres)

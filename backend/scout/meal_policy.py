@@ -53,7 +53,7 @@ class MealPolicy:
         }
 
     def calculate_travel(self, facts, observation, full, grade, evidence):
-        from unloop.category_fields import cabin
+        from scout.category_fields import cabin
 
         category = facts["category"]
         clauses = ["GEN-01", "GEN-02", "GEN-05", "CUR-01", "CUR-02", "CUR-03"]

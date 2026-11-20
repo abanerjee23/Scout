@@ -17,7 +17,7 @@ from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartException
 
-from unloop.api import (
+from scout.api import (
     ApiProblem,
     Db,
     MutationOwner,
@@ -27,8 +27,8 @@ from unloop.api import (
     resolve_session,
     validate_csrf,
 )
-from unloop.evidence_validation import MAX_BYTES, MAX_FILES, InvalidDocument
-from unloop.models import Document, DocumentBytes, EvidenceJob, EvidenceLink, Report
+from scout.evidence_validation import MAX_BYTES, MAX_FILES, InvalidDocument
+from scout.models import Document, DocumentBytes, EvidenceJob, EvidenceLink, Report
 
 router = APIRouter(prefix="/api")
 MAX_OWNER_DOCUMENTS = 100
@@ -69,7 +69,7 @@ class UploadBodyLimit:
             message = await receive()
             consumed += len(message.get("body", b""))
             if consumed > self.limit():
-                scope["unloop.upload_too_large"] = True
+                scope["scout.upload_too_large"] = True
                 # Multipart's own exception closes any already-spooled temp files.
                 raise MultiPartException("Upload request limit exceeded")
             return message
@@ -84,7 +84,7 @@ def bounded_validation(content, mime):
         raise InvalidDocument("document_type")
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "unloop.evidence_validation", mime],
+            [sys.executable, "-m", "scout.evidence_validation", mime],
             input=content,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -221,7 +221,7 @@ async def upload_evidence(report_id: UUID, request: Request):
     try:
         form = await request.form(max_files=MAX_FILES, max_fields=1, max_part_size=1024)
     except HTTPException as error:
-        if error.status_code == 413 or request.scope.get("unloop.upload_too_large"):
+        if error.status_code == 413 or request.scope.get("scout.upload_too_large"):
             raise ApiProblem(413, "request_too_large", "Upload batch exceeds the limit.") from None
         raise ApiProblem(
             422, "invalid_batch", "Upload one to ten JPEG, PNG or PDF files."

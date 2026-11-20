@@ -18,7 +18,7 @@ def api_process(database_url, port, *, schema):
             sys.executable,
             "-m",
             "uvicorn",
-            "unloop:create_app",
+            "scout:create_app",
             "--factory",
             "--host",
             "127.0.0.1",
@@ -30,7 +30,7 @@ def api_process(database_url, port, *, schema):
         env={
             **os.environ,
             "DATABASE_URL": database_url,
-            "UNLOOP_TEST_SCHEMA": schema,
+            "SCOUT_TEST_SCHEMA": schema,
             "APP_ORIGIN": origin,
             "SESSION_COOKIE_SECURE": "false",
         },
@@ -66,7 +66,7 @@ def test_report_and_session_survive_an_actual_process_restart(app_config):
         port = socket_probe.getsockname()[1]
     with (
         api_process(
-            app_config["DATABASE_URL"], port, schema=app_config["UNLOOP_TEST_SCHEMA"]
+            app_config["DATABASE_URL"], port, schema=app_config["SCOUT_TEST_SCHEMA"]
         ) as origin,
         httpx.Client(base_url=origin) as client,
     ):
@@ -105,7 +105,7 @@ def test_report_and_session_survive_an_actual_process_restart(app_config):
         cookies = dict(client.cookies)
     with (
         api_process(
-            app_config["DATABASE_URL"], port, schema=app_config["UNLOOP_TEST_SCHEMA"]
+            app_config["DATABASE_URL"], port, schema=app_config["SCOUT_TEST_SCHEMA"]
         ) as origin,
         httpx.Client(base_url=origin) as restarted,
     ):

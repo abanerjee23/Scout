@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from time import monotonic
 
-from unloop.contracts import CategoryExtractionResult, ExtractionResult
+from scout.contracts import CategoryExtractionResult, ExtractionResult
 
 MODEL = "gpt-6.1-sol"
 REASONING_EFFORT = "medium"

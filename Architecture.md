@@ -1,4 +1,4 @@
-# Unloop — Architecture
+# Scout — Architecture
 
 **Prepare expenses. Understand policy. Resolve blockers.**
 
@@ -6,7 +6,7 @@ Updated: 8 October 2026. Owner: Abhinav.
 
 Status: Local expense preparation, policy guidance, submission, partial approvals and approved-data API are implemented and tested. Reviewed synthetic policy is active locally; Arize AX integration is implemented. Actual model/Arize/Gmail/Railway quality and hosted acceptance remain pending. See [current ledger](docs/product/BUILD_STATUS.md).
 
-[Vision](Unloop_Vision.md) governs product behaviour; [build plan](BUILD_PLAN.md) governs sequencing. This revision replaces Supabase employee/manager login, manual-only intake and required employee-led post-submission splitting. Previous designs and rendered diagrams are in [archive](archive/README.md). The map below reflects current responsibilities, not completed integrations.
+[Vision](Scout_Vision.md) governs product behaviour; [build plan](BUILD_PLAN.md) governs sequencing. This revision replaces Supabase employee/manager login, manual-only intake and required employee-led post-submission splitting. Previous designs and rendered diagrams are in [archive](archive/README.md). The map below reflects current responsibilities, not completed integrations.
 
 The user explicitly selected FastAPI/Python during Phase 1A, superseding the Flask framework references in the preserved build plan. [Phase 1A evidence](docs/validation/PHASE_1A_VALIDATION.md) records actual implementation, tests and external gates. Astra header intake is deterministic; no model is used in 1A.
 

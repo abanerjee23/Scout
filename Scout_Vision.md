@@ -1,4 +1,4 @@
-# Unloop — Product Vision
+# Scout — Product Vision
 
 **Prepare expenses. Understand policy. Resolve blockers.**
 
@@ -12,7 +12,7 @@ This is the product source of truth. [Architecture](Architecture.md) defines sys
 
 Employees preparing business travel expenses spend time locating receipts, re-entering their contents, interpreting policy and explaining disputed expenses. Managers need sufficient evidence to approve eligible claims without making an unrelated issue block everything.
 
-Unloop connects three jobs: prepare a report from evidence, understand policy within the report, and resolve line-specific questions while eligible claims progress. Astra is the assistant throughout the interface. The employee is accountable for review and submission; the manager decides approval.
+Scout connects three jobs: prepare a report from evidence, understand policy within the report, and resolve line-specific questions while eligible claims progress. Astra is the assistant throughout the interface. The employee is accountable for review and submission; the manager decides approval.
 
 Abhinav's recalled Concur experience—an 18-line report taking approximately 60–90 minutes including receipt sourcing—is directional problem evidence, not a controlled benchmark. It included accommodation, which is outside this POC. Measure savings using matched tasks for supported categories, separately reporting active work and system waiting time. Commercial demand remains a hypothesis requiring user research and adoption evidence.
 
@@ -100,7 +100,7 @@ For a ten-line report with one dispute, nine can become approved for processing 
 
 Keep the report and stable expense identities; an employee-created `-1` follow-up is not a prerequisite to manager partial approval. Each release has an immutable snapshot and stable identifier. An unresolved line cannot be exported, approved twice or silently change an earlier release. Complete the report only when every line has a terminal recorded outcome and no active question remains. The employee inbox communicates precisely which lines progressed, the approved amount and remaining work.
 
-Optional **Discuss in Teams** remains a later feature within manager review. Use explicitly configured demo participants, without restoring manager details to report creation. A human reviews and sends the opening context. Unloop does not read Teams or infer that a launch proves delivery/resolution; a human records the outcome in the app. Missing Teams configuration leaves the in-app conversation usable.
+Optional **Discuss in Teams** remains a later feature within manager review. Use explicitly configured demo participants, without restoring manager details to report creation. A human reviews and sends the opening context. Scout does not read Teams or infer that a launch proves delivery/resolution; a human records the outcome in the app. Missing Teams configuration leaves the in-app conversation usable.
 
 ## 7. Integration and product boundaries
 

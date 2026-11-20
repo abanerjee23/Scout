@@ -6,10 +6,10 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from scout import create_app
+from scout.models import DemoProfile, DemoSession, Report
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
-from unloop import create_app
-from unloop.models import DemoProfile, DemoSession, Report
 
 from scripts.postgres_test_support import ROOT, migrate
 
@@ -279,7 +279,7 @@ def test_expired_or_forged_proposals(client, monkeypatch):
     proposal = propose(client, headers)
     forged = {**confirmation(proposal), "proposalToken": "forged" * 8}
     assert client.post("/api/reports", json=forged, headers=headers).status_code == 400
-    monkeypatch.setattr("unloop.api.PROPOSAL_TTL_SECONDS", -1)
+    monkeypatch.setattr("scout.api.PROPOSAL_TTL_SECONDS", -1)
     assert (
         client.post("/api/reports", json=confirmation(proposal), headers=headers).status_code == 409
     )

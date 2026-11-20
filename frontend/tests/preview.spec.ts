@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('preview distinguishes receipt and claim without pretending to save', async ({ page }) => {
-  await page.route('**/api/health', route => route.fulfill({ json: { service: 'unloop', status: 'ok' } }));
+  await page.route('**/api/health', route => route.fulfill({ json: { service: 'scout', status: 'ok' } }));
   await page.goto('/?preview=1');
   await expect(page.getByText('Synthetic examples only.')).toBeVisible();
   await expect(page.locator('.claim strong')).toHaveText('£50.00');

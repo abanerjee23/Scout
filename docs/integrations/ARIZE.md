@@ -1,6 +1,6 @@
 # Arize AX evaluations and observability
 
-Abhinav selected Arize AI on 8 October 2026. Unloop now uses Arize AX for runtime telemetry and synthetic evaluation experiments. The Galileo integration and dependencies are removed. Application facts, calculations and approvals remain code-owned. A1/A3 now pin `gpt-6.1-sol` with explicit medium reasoning; account ingestion and live provider measurements remain separate steps.
+Abhinav selected Arize AI on 8 October 2026. Scout now uses Arize AX for runtime telemetry and synthetic evaluation experiments. The Galileo integration and dependencies are removed. Application facts, calculations and approvals remain code-owned. A1/A3 now pin `gpt-6.1-sol` with explicit medium reasoning; account ingestion and live provider measurements remain separate steps.
 
 ## Runtime traces
 
@@ -10,7 +10,7 @@ Set these fields privately on the worker when the credentials backlog item is re
 ARIZE_ENABLED=true
 ARIZE_API_KEY=<private server key>
 ARIZE_SPACE_ID=<space ID>
-ARIZE_PROJECT_NAME=unloop
+ARIZE_PROJECT_NAME=scout
 ARIZE_REGION=us
 ```
 
@@ -41,7 +41,7 @@ Explicitly upload that comparison after private credentials and the destination 
 ```sh
 uv run --frozen --env-file .env python -m scripts.arize_eval \
   --suite policy --results artifacts/local/policy-results.json \
-  --upload --name unloop-policy-development-unique-run
+  --upload --name scout-policy-development-unique-run
 ```
 
 Use `--suite meal` for Meal result maps. Uploads use the pinned Arize SDK experiment creation API with named evaluation columns and a 30-second process deadline. A failed or timed-out upload may have reached Arize; inspect the unique experiment name before retrying. No automatic re-upload or model execution occurs. The SDK interface is covered by an actual HTTP request/response test against a local server; it is not account ingestion evidence. See the official [Arize SDK experiments documentation](https://github.com/Arize-ai/client_python#create-an-experiment).

@@ -1,4 +1,4 @@
-# Unloop — Product Iteration Log
+# Scout — Product Iteration Log
 
 **Build → Validate → Improve → Repeat**
 
@@ -10,7 +10,7 @@ Status: local expense/review workflow and Arize integration implemented; current
 
 ## Purpose
 
-Capture how Unloop improves through evidence: what we expected, what we built, what happened, what we learned and what we changed. This is the ongoing record of product judgment for the project and its portfolio story.
+Capture how Scout improves through evidence: what we expected, what we built, what happened, what we learned and what we changed. This is the ongoing record of product judgment for the project and its portfolio story.
 
 [BUILD_PLAN.md](../../BUILD_PLAN.md) defines delivery phases and acceptance targets. This log records the iterations within them. A phase may need several cycles, and an iteration may revisit an earlier phase when new evidence exposes a problem.
 
@@ -137,7 +137,7 @@ Phase 0 should establish the runnable scaffold and labelled Meal cases. Validate
 
 **Frame:** The full-version docs still required separate logins, excluded Gmail and required employee-led post-submission splits, conflicting with Abhinav's current decisions. Root supporting docs and stale diagrams made the current source of truth harder to find. Hypothesis: one reconciled set of root docs and grouped supporting contracts will make implementation follow the agreed workflow without losing history.
 
-**Success criteria:** only BUILD_PLAN.md, Unloop_Vision.md, Architecture.md and README.md remain as root documentation; active links resolve; current docs agree on no app login/manager details, optional Gmail plus uploads, automatic expense opening, manager partial approval and excluded learning; prior originals remain recoverable; separate reference plan and application code remain unchanged.
+**Success criteria:** only BUILD_PLAN.md, Scout_Vision.md, Architecture.md and README.md remain as root documentation; active links resolve; current docs agree on no app login/manager details, optional Gmail plus uploads, automatic expense opening, manager partial approval and excluded learning; prior originals remain recoverable; separate reference plan and application code remain unchanged.
 
 **Build:** revised the vision/architecture/build plan/README; moved and reconciled A1, policy, iteration log and validation documents under docs; added Gmail integration design; archived exact prior documents and outdated PNG/SVG architecture diagrams with SHA256 manifest; replaced the active architecture map with Mermaid. Kept prior stack and detailed policy controls, real-integration gates and explicit human actions.
 
@@ -149,7 +149,7 @@ Phase 0 should establish the runnable scaffold and labelled Meal cases. Validate
 
 **Next action:** implement Phase 1 demo sessions, confirmed chat-created reports and shared manual/Gmail evidence intake. Reuse user-confirmed GCP setup for aban.hackathon@gmail.com, verifying callbacks and actual bytes in this application's environment.
 
-**Docs updated:** [vision](../../Unloop_Vision.md), [architecture](../../Architecture.md), [build plan](../../BUILD_PLAN.md), [README](../../README.md), [A1](../agents/Receipt_Extraction_Agent.md), [policy](../policy/Synthetic_T&E_Policy.md), [Gmail](../integrations/GMAIL.md).
+**Docs updated:** [vision](../../Scout_Vision.md), [architecture](../../Architecture.md), [build plan](../../BUILD_PLAN.md), [README](../../README.md), [A1](../agents/Receipt_Extraction_Agent.md), [policy](../policy/Synthetic_T&E_Policy.md), [Gmail](../integrations/GMAIL.md).
 
 **Revisit trigger:** actual implementation evidence conflicts with session isolation, partial-release correctness, provider limits or usability. No calendar estimate, live integration success or achieved quality/savings is claimed by this docs update.
 
@@ -160,7 +160,7 @@ Phase 0 should establish the runnable scaffold and labelled Meal cases. Validate
 **Status:** Validating  
 **Previous cycle:** ITER-002
 
-**Frame:** Abhinav requested build, test, commit/push to GitHub and repeat in phases. The full-version working directory was not a Git checkout, and the requested abanerjee23/UnLoop repository was empty. The hackathon's abanerjee23/Un-Loop repository is distinct and must not be overwritten.
+**Frame:** Abhinav requested build, test, commit/push to GitHub and repeat in phases. The full-version working directory was not a Git checkout, and the requested abanerjee23/Scout repository was empty. The hackathon's abanerjee23/Un-Loop repository is distinct and must not be overwritten.
 
 **Hypothesis:** publishing the tested existing scaffold/current docs before feature implementation gives each subsequent increment a reproducible baseline and automatic CI feedback.
 
@@ -236,7 +236,7 @@ Phase 0 should establish the runnable scaffold and labelled Meal cases. Validate
 
 ## Verified live provider evidence — 7 October 2026
 
-**VERIFIED** at exact commit `8a88ac5eb3c1c41954f7a93654576df18a163e05` on `codex/phase-1a`: [hosted push run 37652912234](https://github.com/abanerjee23/UnLoop/actions/runs/37652912234), [live job 112901079685](https://github.com/abanerjee23/UnLoop/actions/runs/37652912234/job/112901079685). At `2026-10-07T16:34:43.9015201Z` (17:34 Europe/London), the job emitted:
+**VERIFIED** at exact commit `8a88ac5eb3c1c41954f7a93654576df18a163e05` on `codex/phase-1a`: [hosted push run 37652912234](https://github.com/abanerjee23/Scout/actions/runs/37652912234), [live job 112901079685](https://github.com/abanerjee23/Scout/actions/runs/37652912234/job/112901079685). At `2026-10-07T16:34:43.9015201Z` (17:34 Europe/London), the job emitted:
 
 ```json
 {"status":"passed","mode":"live_supabase","project":"lchwjzunjqtakjdnzrze","tls":true,"migration":"0002_phase1a_hardening","http_restart_ownership_grade":true,"schema_cleanup":true}
@@ -251,7 +251,7 @@ After success the owner set `RUN_SUPABASE_SMOKE=false`; the repository secret re
 ### ITER-007 — Shared retained evidence and recoverable validation jobs
 
 **Date / phase:** 7 October 2026 / Phase 1B
-**Status:** Verified and review approved; [PR #2](https://github.com/abanerjee23/UnLoop/pull/2) ready for parent merge. Verified 7 October 2026 at `599a391c009674d44dca9ad8275f4901ddb13031`: [hosted run 37673483432](https://github.com/abanerjee23/UnLoop/actions/runs/37673483432) passed **186 backend / 9 Chromium tests, zero skips**, and live Supabase job `112972061482` passed, including `evidence_bytes_dedup_restart_worker_recovery:true` and `schema_cleanup:true`. This proves synthetic isolated-schema provider persistence/restart/worker recovery; it does not prove Gmail, deployed UI/worker or production public migrations. Parent disabled `RUN_SUPABASE_SMOKE=false` after success.
+**Status:** Verified and review approved; [PR #2](https://github.com/abanerjee23/Scout/pull/2) ready for parent merge. Verified 7 October 2026 at `599a391c009674d44dca9ad8275f4901ddb13031`: [hosted run 37673483432](https://github.com/abanerjee23/Scout/actions/runs/37673483432) passed **186 backend / 9 Chromium tests, zero skips**, and live Supabase job `112972061482` passed, including `evidence_bytes_dedup_restart_worker_recovery:true` and `schema_cleanup:true`. This proves synthetic isolated-schema provider persistence/restart/worker recovery; it does not prove Gmail, deployed UI/worker or production public migrations. Parent disabled `RUN_SUPABASE_SMOKE=false` after success.
 
 **Hypothesis:** a shared chat/workspace pipeline with private retained originals, session-scoped deduplication and leased PostgreSQL validation jobs makes evidence reusable and recoverable before Gmail or AI integration.
 
@@ -284,13 +284,13 @@ Delayed-validation regressions prove same-session reads and persona switching co
 
 Final packaging proof: non-root image served built React/assets; real FastAPI/native PostgreSQL upload plus a separate image worker validated bytes; originals survived web-container restart and unique schema cleanup completed. Callback privacy response assertions: eight targeted checks passed, 32 deselected (no skipped DB tests); final image smoke includes `no-referrer`. Worker CLI failure output is fixed/sanitized. Railway services remain offline setup only.
 
-Lead-review follow-up: published `69f582abb4364f8f98cece00b9b2ab53c4476f76` passed hosted [run 37679353634](https://github.com/abanerjee23/UnLoop/actions/runs/37679353634), 226 backend/10 browser, zero skips; draft [PR #3](https://github.com/abanerjee23/UnLoop/pull/3). Live Supabase deliberately skipped. Narrow follow-up adds named inline MIME evidence via shared validation, actual client TLS flag enforcement, unlocked authority recheck between OAuth exchange/profile, and exact-origin guards. Fourteen focused regressions passed (40 deselected, zero skips); fake HTTP and native PostgreSQL remain offline proof. Private Railway credential fields are pending owner entry; services are offline, no live Gmail or deployment claim.
+Lead-review follow-up: published `69f582abb4364f8f98cece00b9b2ab53c4476f76` passed hosted [run 37679353634](https://github.com/abanerjee23/Scout/actions/runs/37679353634), 226 backend/10 browser, zero skips; draft [PR #3](https://github.com/abanerjee23/Scout/pull/3). Live Supabase deliberately skipped. Narrow follow-up adds named inline MIME evidence via shared validation, actual client TLS flag enforcement, unlocked authority recheck between OAuth exchange/profile, and exact-origin guards. Fourteen focused regressions passed (40 deselected, zero skips); fake HTTP and native PostgreSQL remain offline proof. Private Railway credential fields are pending owner entry; services are offline, no live Gmail or deployment claim.
 
 Follow-up complete mandatory PostgreSQL suite: **240 passed, zero skips**, one existing Starlette/httpx warning (82.59s); Ruff/diff checks passed. The inline persistence test was then strengthened and passed across two actual API OS processes (one passed, 53 deselected), without further application changes. No UI/image/migration changes or manual browser/image reruns; the initial hosted 10-browser/image evidence remains scoped to its tested commit. Follow-up hosted CI remains pending publication.
 
 ### ITER-009 — Saved Meal facts, bounded extraction and code-owned calculations
 
-**Date / phase:** 7 October 2026 / Phase 2; stacked `codex/phase-2` from reviewed `2808bc06ad09e9bc00933295ea7b40e8448351bc`. Phase 1C remains unmerged/live-gated; its follow-up hosted [run 37681580232](https://github.com/abanerjee23/UnLoop/actions/runs/37681580232) passed backend/frontend, live Supabase deliberately skipped.
+**Date / phase:** 7 October 2026 / Phase 2; stacked `codex/phase-2` from reviewed `2808bc06ad09e9bc00933295ea7b40e8448351bc`. Phase 1C remains unmerged/live-gated; its follow-up hosted [run 37681580232](https://github.com/abanerjee23/Scout/actions/runs/37681580232) passed backend/frontend, live Supabase deliberately skipped.
 
 **Hypothesis:** authorized evidence can become a durable, correctable Meal candidate with locked human facts and contextual questions, while all model output remains untrusted and financial arithmetic/version/duplicate authority remains code-owned.
 
@@ -343,7 +343,7 @@ The initial full run passed 331 checks and found a supporting-document UUID pars
 
 **ITER-011 engineering evidence:** immutable policy snapshots, exact pgvector retrieval over a version/hash-filtered clause index, pinned small embeddings, required-rule passages, no-tool Agents SDK A3, exact citation/quote validation and private leased questions are implemented. Missing index/provider and stale expense revisions return guidance unavailable. Shared reservations conservatively count extraction, indexing, question embeddings and answers; failures cannot refund uncertain spend. Nine new real PostgreSQL/pgvector tests and four migration/cap/read checks pass. SDK calls and embeddings are explicit fakes in these tests; factual answer quality, cost and RAG-versus-full-context advantage remain unmeasured.
 
-Local PG17 image was replaced with pinned pgvector 0.8.6 after a private dump; existing volume retained and healthy. Hosted provider extensions and legacy public data remain untouched. Phase 3 publication `196ca5e` passed hosted CI ([run 37760499450](https://github.com/abanerjee23/UnLoop/actions/runs/37760499450)). No live model/provider/Gmail call, policy activation or new public deployment.
+Local PG17 image was replaced with pinned pgvector 0.8.6 after a private dump; existing volume retained and healthy. Hosted provider extensions and legacy public data remain untouched. Phase 3 publication `196ca5e` passed hosted CI ([run 37760499450](https://github.com/abanerjee23/Scout/actions/runs/37760499450)). No live model/provider/Gmail call, policy activation or new public deployment.
 
 ### ITER-012 — Explicit submission and immutable manager partial release
 
@@ -379,7 +379,7 @@ The Docker build exposed source-map-js 1.2.1 in the frontend toolchain. The lock
 
 **Date / scope:** 8 October 2026 / owner-requested checkpoint before backlog step 4.
 
-**Problem and decision:** completed local work was published on stacked branches while several current documents still described policy decisions and implemented workflows as pending. Consolidate the full candidate through [PR #5](https://github.com/abanerjee23/UnLoop/pull/5) into `main`, preserving commit history. Both earlier PR heads #3/#4 are ancestors of the consolidated branch. The original Cloud snapshot's application, frontend, scripts and dependency files match its rebased local handoff commit; later local fixes remain included. Source integration does not complete live provider or hosted release gates.
+**Problem and decision:** completed local work was published on stacked branches while several current documents still described policy decisions and implemented workflows as pending. Consolidate the full candidate through [PR #5](https://github.com/abanerjee23/Scout/pull/5) into `main`, preserving commit history. Both earlier PR heads #3/#4 are ancestors of the consolidated branch. The original Cloud snapshot's application, frontend, scripts and dependency files match its rebased local handoff commit; later local fixes remain included. Source integration does not complete live provider or hosted release gates.
 
 **Documentation and verification:** reconcile the root vision/README/architecture, A1 category/SDK contract, migration/Gmail/deployment guides, case study, ledger and navigation. Record the active reviewed policy, Arize AX integration, current Luna code and selected next Sol migration. Label dated audits/validation records as historical and retain their measurements. Relative links/heading anchors, ten archived-original hashes, original BUILD_PLAN, frozen labels and release gates pass preservation checks. This checkpoint changes documentation only; the preceding exact implementation `50ab8b0` has green 382-backend/20-browser CI. The final source/docs commit and merge checks are authoritative in GitHub. Paid calls, account setup and deployment remain separate pending steps.
 

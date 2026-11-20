@@ -1,5 +1,5 @@
 import pytest
-from unloop.fixture_check import check_all, load_dataset, validate_case
+from scout.fixture_check import check_all, load_dataset, validate_case
 
 
 def test_fixture_counts_evidence_and_expected_arithmetic():

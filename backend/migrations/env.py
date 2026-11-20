@@ -3,8 +3,8 @@
 import os
 
 from alembic import context
-from unloop.database import postgres_engine
-from unloop.models import Base
+from scout.database import postgres_engine
+from scout.models import Base
 
 config = context.config
 

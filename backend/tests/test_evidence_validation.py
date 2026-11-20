@@ -5,8 +5,8 @@ import io
 
 import pytest
 from PIL import Image
-from unloop.evidence import bounded_validation
-from unloop.evidence_validation import InvalidDocument
+from scout.evidence import bounded_validation
+from scout.evidence_validation import InvalidDocument
 
 
 def test_receipt_subprocess_accepts_png_and_rejects_corrupt_bytes():

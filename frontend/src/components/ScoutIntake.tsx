@@ -5,12 +5,12 @@ import { ApiError, api, type DemoSession, type Header, type Report, type Proposa
 const EXAMPLE = 'Prepare my London expense report for 1–4 October 2026 for a client workshop.';
 type Props = { session: DemoSession; onSaved: (report: Report) => void; onError: (error: unknown) => void; report: Report | null; refresh: number; onUploaded: () => void };
 
-export default function AstraIntake({ session, onSaved, onError, report, refresh, onUploaded }: Props) {
+export default function ScoutIntake({ session, onSaved, onError, report, refresh, onUploaded }: Props) {
   const [expenseQuestion, setExpenseQuestion] = useState<{ expenseId: string; message: string } | null>(null);
   useEffect(() => {
     setExpenseQuestion(null);
     function receive(event: Event) { const detail = (event as CustomEvent).detail; if (detail.reportId === report?.id) setExpenseQuestion(detail); }
-    window.addEventListener('unloop-expense-question', receive); return () => window.removeEventListener('unloop-expense-question', receive);
+    window.addEventListener('scout-expense-question', receive); return () => window.removeEventListener('scout-expense-question', receive);
   }, [report?.id]);
   const [message, setMessage] = useState('');
   const [description, setDescription] = useState('');
@@ -44,15 +44,15 @@ export default function AstraIntake({ session, onSaved, onError, report, refresh
   }
 
   const change = (field: keyof Header, value: string) => setHeader(previous => ({ ...previous, [field]: value }));
-  return <section className="w-astra" aria-label="Astra chat">
-    <div className="w-astra-title"><span className="w-astra-mark" aria-hidden="true">a</span><div><h2>Astra</h2><p>Let’s prepare your report.</p></div></div>
+  return <section className="w-scout" aria-label="Scout chat">
+    <div className="w-scout-title"><span className="w-scout-mark" aria-hidden="true">s</span><div><h2>Scout</h2><p>Let’s prepare your report.</p></div></div>
     <div className="w-chat-intro"><h3>Start with the trip.</h3><p>Tell me the report name, dates with a year, and business purpose. You’ll review everything before it is saved.</p><button className="w-example" onClick={() => setMessage(EXAMPLE)} disabled={busy}>Use a London workshop example</button></div>
     <form onSubmit={describe} className="w-chat-composer"><label htmlFor="report-description">Describe your report</label><textarea id="report-description" value={message} onChange={event => setMessage(event.target.value)} required maxLength={2000} disabled={busy} rows={3} placeholder="London, 1–4 October 2026, for a client workshop…"/><button className="w-primary" disabled={busy || !message.trim()}>{busy ? 'Working…' : 'Propose report'}</button></form>
     {report && <EvidencePanel key={report.id} report={report} session={session} source="chat" refresh={refresh} onUploaded={onUploaded} onError={onError}/>}
-    {expenseQuestion && <div className="w-astra-message"><p>{expenseQuestion.message}</p><button onClick={() => window.dispatchEvent(new CustomEvent('unloop-open-expense', { detail: { reportId: report?.id, expenseId: expenseQuestion.expenseId } }))}>Open expense</button></div>}
+    {expenseQuestion && <div className="w-scout-message"><p>{expenseQuestion.message}</p><button onClick={() => window.dispatchEvent(new CustomEvent('scout-open-expense', { detail: { reportId: report?.id, expenseId: expenseQuestion.expenseId } }))}>Open expense</button></div>}
     {feedback && <p className="w-success" role="status">{feedback}</p>}
     {proposal && <>
-      <p className="w-user-message">{description}</p><p className="w-astra-message" role="status">{proposal.message}</p>
+      <p className="w-user-message">{description}</p><p className="w-scout-message" role="status">{proposal.message}</p>
       <form className="w-confirmation" onSubmit={confirm} aria-label="Review report header">
         <h3>Review report details</h3><p className="w-muted">Edit any field. Nothing is saved until you confirm.</p>
         <label htmlFor="report-name">Report name</label><input id="report-name" value={header.name} onChange={event => change('name', event.target.value)} minLength={3} maxLength={120} required disabled={busy}/>

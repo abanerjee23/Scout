@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, api, loadSession, rememberSession, type DemoSession, type Persona, type Report } from './api';
-import AstraIntake from './components/AstraIntake';
+import ScoutIntake from './components/ScoutIntake';
 import ReportList from './components/ReportList';
 import ReportWorkspace from './components/ReportWorkspace';
 import ManagerWorkspace from './components/ManagerWorkspace';
@@ -111,7 +111,7 @@ function Workspace() {
   }
 
   return <div className="w-app">
-    <header className="w-topbar"><a className="brand" href="/" aria-label="Unloop home"><span className="brandmark" aria-hidden="true">u</span>unloop</a>
+    <header className="w-topbar"><a className="brand" href="/" aria-label="Scout home"><span className="brandmark" aria-hidden="true">s</span>Scout</a>
       <div className="w-personas" role="group" aria-label="Demo persona">{(['employee', 'manager'] as Persona[]).map(persona => <button key={persona} aria-pressed={session?.persona === persona} disabled={!session || switching} onClick={() => void switchPersona(persona)}>{persona === 'employee' ? 'Employee' : 'Manager'}</button>)}</div>
       <button className="w-inbox-button" disabled={!session || switching} onClick={() => setShowInbox(value => !value)} aria-expanded={showInbox}>Inbox</button>
     </header>
@@ -124,10 +124,10 @@ function Workspace() {
       {!session ? <section className="w-unavailable">{loading ? <p role="status">Opening your workspace…</p> : expired ? <><h2>Start a new demo session</h2><p>The previous session is no longer accessible. A new session starts with an empty workspace.</p><button className="w-primary" onClick={() => void restart()}>Start new demo session</button></> : <><h2>Workspace unavailable</h2><p>Restore the API and report storage, then reload this page.</p><button className="w-primary" onClick={() => window.location.reload()}>Try again</button></>}</section> : switching ? <p role="status">Switching persona…</p> : session.persona === 'manager' ?
         <ManagerWorkspace key={session.profile.id} session={session} onChanged={() => setEvidenceRefresh(value => value + 1)}/> :
         <div className="w-layout"><ReportList reports={reports} selectedId={selected?.id} loading={loading} onSelect={id => void openReport(id)} onNew={() => { readSequence.current += 1; setSelected(null); setOpening(false); setIntakeKey(value => value + 1); window.history.replaceState({}, '', '/'); }}/>
-          <AstraIntake key={`${session.profile.id}:${intakeKey}`} session={session} report={selected} refresh={evidenceRefresh} onUploaded={workspaceChanged} onSaved={saved} onError={problem => { if (generation === epoch.current) failure(problem); }}/>
+          <ScoutIntake key={`${session.profile.id}:${intakeKey}`} session={session} report={selected} refresh={evidenceRefresh} onUploaded={workspaceChanged} onSaved={saved} onError={problem => { if (generation === epoch.current) failure(problem); }}/>
           <ReportWorkspace report={selected} loading={opening} session={session} refresh={evidenceRefresh} onUploaded={workspaceChanged} onError={failure}/></div>}
       {showInbox && session && <Inbox key={session.profile.id} session={session} refresh={evidenceRefresh}/>}
-      <footer className="w-footer"><span>{session ? 'Demo workspace' : 'Unloop demo'}</span><a href="/?preview=1">View synthetic Meal preview</a></footer>
+      <footer className="w-footer"><span>{session ? 'Demo workspace' : 'Scout demo'}</span><a href="/?preview=1">View synthetic Meal preview</a></footer>
     </main>
   </div>;
 }

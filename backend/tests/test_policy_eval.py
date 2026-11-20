@@ -3,8 +3,8 @@
 from copy import deepcopy
 
 import pytest
-from unloop.meal_policy import MealPolicy
-from unloop.policy_registry import registry
+from scout.meal_policy import MealPolicy
+from scout.policy_registry import registry
 
 from scripts.policy_eval import inputs, load, score
 

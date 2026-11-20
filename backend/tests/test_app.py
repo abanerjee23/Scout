@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from unloop import create_app
+from scout import create_app
 
 
 def test_liveness_does_not_claim_provider_readiness():
@@ -7,7 +7,7 @@ def test_liveness_does_not_claim_provider_readiness():
     result = client.get("/api/health")
     assert result.status_code == 200
     assert result.json() == {
-        "service": "unloop",
+        "service": "scout",
         "status": "ok",
     }
 

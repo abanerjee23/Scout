@@ -42,8 +42,12 @@ class Settings:
         ttl = int(values.get("SESSION_TTL_SECONDS", 8 * 60 * 60))
         if not 60 <= ttl <= 24 * 60 * 60:
             raise ValueError("SESSION_TTL_SECONDS must be between 60 and 86400")
-        production = values.get("UNLOOP_ENV") == "production"
-        schema = values.get("DATABASE_SCHEMA") if production else values.get("UNLOOP_TEST_SCHEMA")
+        production = (values.get("SCOUT_ENV") or values.get("UNLOOP_ENV")) == "production"
+        schema = (
+            values.get("DATABASE_SCHEMA")
+            if production
+            else values.get("SCOUT_TEST_SCHEMA", values.get("UNLOOP_TEST_SCHEMA"))
+        )
         if production and (schema != "unloop_app" or parts.scheme != "https" or secure != "true"):
             raise ValueError(
                 "Production requires HTTPS, secure cookies and DATABASE_SCHEMA=unloop_app"
@@ -74,7 +78,7 @@ def postgres_engine(database_url: str, *, schema=None, production=False):
     schema = validated_schema(schema, production=production)
     url = make_url(database_url)
     if url.get_backend_name() != "postgresql":
-        raise ValueError("Unloop persistence requires PostgreSQL")
+        raise ValueError("Scout persistence requires PostgreSQL")
     args = {"connect_timeout": 5}
     if production:
         if not url.host or "/" in unquote(url.host):

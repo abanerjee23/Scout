@@ -2,9 +2,9 @@
 
 > Dated validation record. Earlier implementation, approval, provider and PR statements below describe the recorded checkpoint. Present status: [current ledger and backlog](../product/BUILD_STATUS.md); latest checks: [Arize validation](ARIZE_LOCAL.md). Policy review/local activation and the Arize migration are complete; live release gates remain pending.
 
-7 October 2026 (Europe/London). One Cloud implementation agent; branch `codex/phase-1b` from merged main `ac277d74496742deb584cdea16233b8ace0091a2` (PR #1). Full-version `abanerjee23/UnLoop`, no manual worktree. [Current delivery ledger](../product/BUILD_STATUS.md) carries standing authorization and next gates.
+7 October 2026 (Europe/London). One Cloud implementation agent; branch `codex/phase-1b` from merged main `ac277d74496742deb584cdea16233b8ace0091a2` (PR #1). Full-version `abanerjee23/Scout`, no manual worktree. [Current delivery ledger](../product/BUILD_STATUS.md) carries standing authorization and next gates.
 
-**Result: Phase 1B verified and review approved, ready for parent merge in [PR #2](https://github.com/abanerjee23/UnLoop/pull/2).** Verified 7 October 2026 at `599a391c009674d44dca9ad8275f4901ddb13031`: [hosted run 37673483432](https://github.com/abanerjee23/UnLoop/actions/runs/37673483432) passed **186 backend / 9 Chromium tests, zero skips**, and live Supabase job `112972061482` passed, including `evidence_bytes_dedup_restart_worker_recovery:true` and `schema_cleanup:true`. This proves synthetic isolated-schema provider persistence/restart/worker recovery; it does not prove Gmail, deployed UI/worker or production public migrations. Parent disabled `RUN_SUPABASE_SMOKE=false` after success. No AI/claims, submission or approval is included.
+**Result: Phase 1B verified and review approved, ready for parent merge in [PR #2](https://github.com/abanerjee23/Scout/pull/2).** Verified 7 October 2026 at `599a391c009674d44dca9ad8275f4901ddb13031`: [hosted run 37673483432](https://github.com/abanerjee23/Scout/actions/runs/37673483432) passed **186 backend / 9 Chromium tests, zero skips**, and live Supabase job `112972061482` passed, including `evidence_bytes_dedup_restart_worker_recovery:true` and `schema_cleanup:true`. This proves synthetic isolated-schema provider persistence/restart/worker recovery; it does not prove Gmail, deployed UI/worker or production public migrations. Parent disabled `RUN_SUPABASE_SMOKE=false` after success. No AI/claims, submission or approval is included.
 
 ## Delivered boundaries
 
@@ -13,7 +13,7 @@
 - Actual signatures and MIME must match. Pillow verifies and decodes JPEG/PNG; animated/multipage images are rejected; 20 million pixels is the candidate bound. PDFs require valid page/content structure, one to ten positive-sized pages; encrypted or malformed PDFs are rejected. SHA256 hashes original bytes. Validation subprocesses enforce 15s wall, 10s CPU and 512 MiB address-space limits on Linux. These are engineering limits, not measured production budgets or proof of readable expense facts.
 - `documents` contains metadata/state only; `document_bytes` retains originals separately. Owner/hash uniqueness deduplicates exact bytes within a session across reports; `evidence_links` preserves report/chat/workspace and safe filename provenance. Another owner receives a new ID and `duplicate=false`, regardless of matching bytes. Downloads are authorized attachments with nosniff/sandbox/no-store headers, not untrusted inline HTML.
 - `evidence_jobs` commits before processing. Short `SKIP LOCKED` claim transactions assign a token and 30s lease; parsing runs outside locks. At most three attempts, transient-only backoff, expired-lease reclaim and token/expiry/current-revision guards protect idempotent state writes. Explicit failed-document retry creates a new revision/job while preserving bytes. There are no expense/inbox events to duplicate in this phase.
-- UI polls metadata, clears evidence when switching report/persona, and presents empty/loading/error/upload/retry/queued/validating/validated/failed states on desktop/mobile. Queued evidence is retained even when the worker is stopped; validated means structural validation, never extracted/claim-ready. Start a real worker with `uv run --env-file .env python -m unloop.worker`, or `--once` for one due job. `--check` validates the entry point, not live worker health.
+- UI polls metadata, clears evidence when switching report/persona, and presents empty/loading/error/upload/retry/queued/validating/validated/failed states on desktop/mobile. Queued evidence is retained even when the worker is stopped; validated means structural validation, never extracted/claim-ready. Start a real worker with `uv run --env-file .env python -m scout.worker`, or `--once` for one due job. `--check` validates the entry point, not live worker health.
 - Session expiry denies original access and prevents queued jobs from completing. Demo evidence remains in PostgreSQL until explicit database retention cleanup; automatic deletion/backup readiness remains separate before real-data use.
 
 ## Actual local evidence
@@ -25,8 +25,8 @@ Restored native PostgreSQL 17.11 on localhost port 15433, disposable `unloop_pha
 | `uv sync --frozen` | Pass |
 | `uv run ruff check backend scripts` | Pass |
 | `TEST_DATABASE_URL=… REQUIRE_POSTGRES_TESTS=true CI=true GITHUB_ACTIONS=true uv run --frozen pytest -q -ra` | **182 passed, zero skips**, one existing Starlette dependency warning |
-| `uv run python -m unloop.fixture_check` | **24 cases**, 12/12 separation, **zero model runs** |
-| `uv run python -m unloop.worker --check` | Pass; real queue execution proved separately by tests |
+| `uv run python -m scout.fixture_check` | **24 cases**, 12/12 separation, **zero model runs** |
+| `uv run python -m scout.worker --check` | Pass; real queue execution proved separately by tests |
 | `npm ci --prefix frontend` / `npm run build --prefix frontend` | Pass |
 | `TEST_DATABASE_URL=… CI=true GITHUB_ACTIONS=true npm test --prefix frontend` | **9 passed, zero skips**; preserved seven and two new real API/PostgreSQL/worker evidence journeys |
 | Migration 0003 | Fresh, 0002 upgrade, downgrade/re-upgrade, metadata alignment; existing report/session hardening/reopen regressions pass |

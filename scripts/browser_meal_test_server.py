@@ -12,12 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import uvicorn
 from postgres_test_support import isolated_database, isolated_schema
+from scout import create_app
+from scout.expense_worker import run_expense_once
+from scout.policy_index import build_index
+from scout.policy_questions import run_question_once
+from scout.worker import run_once
 from sqlalchemy import text
-from unloop import create_app
-from unloop.expense_worker import run_expense_once
-from unloop.policy_index import build_index
-from unloop.policy_questions import run_question_once
-from unloop.worker import run_once
 
 from backend.tests.test_categories import AIR, CategoryExtractor
 from backend.tests.test_meals import TEST_LIMITS, TEST_POLICY, FakeExtractor
@@ -42,7 +42,7 @@ def main():
         app = create_app(
             {
                 "DATABASE_URL": url,
-                "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+                "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                 "APP_ORIGIN": "http://127.0.0.1:5174",
                 "SESSION_COOKIE_SECURE": "false",
             }

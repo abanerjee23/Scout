@@ -154,9 +154,9 @@ def attributes(metadata, operation):
             metadata["inputTokens"] + metadata["outputTokens"]
         )
     if "estimatedCostUsd" in metadata:
-        result["unloop.estimated_cost_usd"] = float(metadata["estimatedCostUsd"])
+        result["scout.estimated_cost_usd"] = float(metadata["estimatedCostUsd"])
     if "outcome" in metadata:
-        result["unloop.outcome"] = metadata["outcome"]
+        result["scout.outcome"] = metadata["outcome"]
     return result
 
 
@@ -201,7 +201,7 @@ def _observe(metadata, operation="extraction"):
     provider = TracerProvider(
         resource=Resource(
             {
-                "service.name": "unloop-worker",
+                "service.name": "scout-worker",
                 "openinference.project.name": settings.project,
             }
         ),
@@ -212,7 +212,7 @@ def _observe(metadata, operation="extraction"):
         clean = safe_metadata(metadata)
         end = time_ns()
         start = end - int(clean.get("latencyMs", 0) * 1000000)
-        span = provider.get_tracer("unloop").start_span(
+        span = provider.get_tracer("scout").start_span(
             OPERATIONS[operation],
             attributes=attributes(clean, operation),
             start_time=start,

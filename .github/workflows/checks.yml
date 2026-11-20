@@ -9,13 +9,13 @@ jobs:
       postgres:
         image: pgvector/pgvector:0.8.6-pg17-trixie@sha256:724a4041afdb1750446e3f6b5cfa8f3b0ac5a2cf538ddfa6bfee4f94c2fa85c6
         env:
-          POSTGRES_USER: unloop
+          POSTGRES_USER: scout
           POSTGRES_PASSWORD: ci_test_only
-          POSTGRES_DB: unloop_test
+          POSTGRES_DB: scout_test
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgresql://unloop:ci_test_only@127.0.0.1:5432/unloop_test
+      TEST_DATABASE_URL: postgresql://scout:ci_test_only@127.0.0.1:5432/scout_test
       REQUIRE_POSTGRES_TESTS: 'true'
     steps:
       - uses: actions/checkout@v4
@@ -25,21 +25,21 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check backend scripts
       - run: uv run pytest -q
-      - run: uv run python -m unloop.fixture_check
-      - run: uv run python -m unloop.worker --check
+      - run: uv run python -m scout.fixture_check
+      - run: uv run python -m scout.worker --check
   frontend:
     runs-on: ubuntu-latest
     services:
       postgres:
         image: pgvector/pgvector:0.8.6-pg17-trixie@sha256:724a4041afdb1750446e3f6b5cfa8f3b0ac5a2cf538ddfa6bfee4f94c2fa85c6
         env:
-          POSTGRES_USER: unloop
+          POSTGRES_USER: scout
           POSTGRES_PASSWORD: ci_test_only
-          POSTGRES_DB: unloop_test
+          POSTGRES_DB: scout_test
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgresql://unloop:ci_test_only@127.0.0.1:5432/unloop_test
+      TEST_DATABASE_URL: postgresql://scout:ci_test_only@127.0.0.1:5432/scout_test
     defaults:
       run:
         working-directory: frontend
@@ -63,7 +63,7 @@ jobs:
   supabase-smoke:
     name: Opt-in live Supabase Phase 1B smoke
     if: >-
-      github.repository == 'abanerjee23/UnLoop' &&
+      github.repository == 'abanerjee23/Scout' &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/codex/phase-1b' &&
       vars.RUN_SUPABASE_SMOKE == 'true'

@@ -6,8 +6,8 @@ from uuid import uuid4
 
 from alembic import command
 from alembic.config import Config
+from scout.database import SchemaSelectionError, postgres_engine, validated_schema
 from sqlalchemy import text
-from unloop.database import SchemaSelectionError, postgres_engine, validated_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -12,11 +12,11 @@ import os
 import re
 from pathlib import Path
 
-from unloop.fixture_check import load_dataset
-from unloop.meal_policy import MealPolicy
-from unloop.observability import ArizeSettings, safe_metadata
-from unloop.policy_questions import PolicyAnswer
-from unloop.policy_registry import registry
+from scout.fixture_check import load_dataset
+from scout.meal_policy import MealPolicy
+from scout.observability import ArizeSettings, safe_metadata
+from scout.policy_questions import PolicyAnswer
+from scout.policy_registry import registry
 
 from scripts import meal_eval, policy_eval
 

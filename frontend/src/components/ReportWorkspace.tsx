@@ -19,7 +19,7 @@ export default function ReportWorkspace({ report, loading, session, refresh, onU
       <PolicySources refresh={refresh}/>
       <p className="w-saved-note">Saved in this demo session. You can reopen it from Your reports.</p>
     </> : <div className="w-workspace-empty"><div className="w-paper-symbol" aria-hidden="true"><span/><span/><span/></div>
-      <h2>Your report starts here</h2><p>Describe the trip, review the details and confirm. Astra will open the saved report here.</p>
+      <h2>Your report starts here</h2><p>Describe the trip, review the details and confirm. Scout will open the saved report here.</p>
     </div>}
   </section>;
 }

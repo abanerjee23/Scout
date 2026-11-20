@@ -6,7 +6,7 @@ import sys
 
 import uvicorn
 from postgres_test_support import isolated_database, isolated_schema
-from unloop import create_app
+from scout import create_app
 
 
 def main():
@@ -17,17 +17,17 @@ def main():
         app = create_app(
             {
                 "DATABASE_URL": database_url,
-                "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+                "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                 "APP_ORIGIN": "http://127.0.0.1:5173",
                 "SESSION_COOKIE_SECURE": "false",
             }
         )
         worker = subprocess.Popen(
-            [sys.executable, "-m", "unloop.worker"],
+            [sys.executable, "-m", "scout.worker"],
             env={
                 "PATH": os.environ.get("PATH", ""),
                 "DATABASE_URL": database_url,
-                "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+                "SCOUT_TEST_SCHEMA": isolated_schema(engine),
             },
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

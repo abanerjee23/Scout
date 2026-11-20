@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
-from unloop.database import Settings, postgres_engine
-from unloop.intake import ReportHeader, parse_report
+from scout.database import Settings, postgres_engine
+from scout.intake import ReportHeader, parse_report
 
 
 @pytest.mark.parametrize(

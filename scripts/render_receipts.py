@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
-from unloop.fixture_check import ROOT, load_dataset
+from scout.fixture_check import ROOT, load_dataset
 
 
 def main():

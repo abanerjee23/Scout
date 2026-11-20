@@ -25,7 +25,7 @@ export default function ExpensePanel({ report, session, refresh, onError }: Prop
         const affected = data.expenses.find(row => row.question && !['queued', 'processing', 'excluded'].includes(row.state));
         if (affected && announced.current !== `${affected.id}:${affected.version}:${affected.state}`) {
           announced.current = `${affected.id}:${affected.version}:${affected.state}`; setSelected(affected.id);
-          window.dispatchEvent(new CustomEvent('unloop-expense-question', { detail: { reportId: report.id, expenseId: affected.id, ...affected.question } }));
+          window.dispatchEvent(new CustomEvent('scout-expense-question', { detail: { reportId: report.id, expenseId: affected.id, ...affected.question } }));
         }
         if (data.expenses.some(row => ['queued', 'processing'].includes(row.state)) || evidence.documents.some(row => ['queued', 'processing'].includes(row.state))) timer = setTimeout(() => void read(), 1500);
       } catch (problem) { if (!controller.signal.aborted) { setError(problem instanceof Error ? problem.message : 'Expenses unavailable.'); if (problem instanceof ApiError && [401, 403].includes(problem.status)) onError(problem); } }
@@ -38,7 +38,7 @@ export default function ExpensePanel({ report, session, refresh, onError }: Prop
   }, [active?.id, active?.version, active?.state]);
   useEffect(() => {
     function open(event: Event) { const value = (event as CustomEvent).detail; if (value.reportId === report.id) { setSelected(value.expenseId); editor.current?.scrollIntoView({ block: 'nearest' }); } }
-    window.addEventListener('unloop-open-expense', open); return () => window.removeEventListener('unloop-open-expense', open);
+    window.addEventListener('scout-open-expense', open); return () => window.removeEventListener('scout-open-expense', open);
   }, [report.id]);
   useEffect(() => { if (active?.question) documentElementFocus(active.question.field); }, [active?.id, active?.version, active?.state]);
   function documentElementFocus(field: string) { window.document.getElementById(`expense-${field}`)?.focus({ preventScroll: true }); }
@@ -65,7 +65,7 @@ export default function ExpensePanel({ report, session, refresh, onError }: Prop
     <p>Prepared draft total: £{total} — not submitted or approved.</p>
     {active && <div className="w-expense-editor" ref={editor}>
       <div className="w-receipt-view"><h4>Original receipt</h4>{receipt?.mimeType.startsWith('image/') ? <img src={active.originalUrl.replace('/original', '/preview')} alt="Selected original receipt"/> : receipt?.mimeType === 'application/pdf' ? <p>PDF originals are retained unchanged. Inline PDF viewing is unavailable here; download the original PDF to inspect it in your browser or PDF reader beside these facts.</p> : <p>Original retained.</p>}<a href={active.originalUrl}>Download original receipt</a></div>
-      <form onSubmit={save} aria-label="Correct expense facts"><fieldset disabled={active.state === 'approved'}><h4>{labels[active.state] || active.state}</h4>{active.question && <p className="w-astra-message">Astra: {active.question.message}</p>}{active.failureCode && <p role="status">{active.failureCode}. Your original and saved corrections are retained.</p>}
+      <form onSubmit={save} aria-label="Correct expense facts"><fieldset disabled={active.state === 'approved'}><h4>{labels[active.state] || active.state}</h4>{active.question && <p className="w-scout-message">Scout: {active.question.message}</p>}{active.failureCode && <p role="status">{active.failureCode}. Your original and saved corrections are retained.</p>}
         {Object.entries(fieldNames).filter(([key]) => visible.includes(key)).map(([key, label]) => <div key={key}><label htmlFor={`expense-${key}`}>{label}{active.lockedFields.includes(key) ? ' · human locked' : ''}</label>{key in options ? <select id={`expense-${key}`} value={facts[key] ?? ''} onChange={event => { setFacts(previous => ({ ...previous, [key]: event.target.value || null })); setConfirmed(false); }} disabled={busy}><option value="">Confirm from receipt</option>{options[key].map(option => <option key={option} value={option}>{option}</option>)}</select> : <input id={`expense-${key}`} type={['receiptDate', 'departureDate', 'returnDate'].includes(key) ? 'date' : 'text'} value={facts[key] ?? ''} maxLength={200} onChange={event => { setFacts(previous => ({ ...previous, [key]: event.target.value || null })); setConfirmed(false); }} disabled={busy}/>}</div>)}
         <label><input id="expense-confirm-facts" type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} disabled={busy}/>I checked these facts against the original receipt, including uncertainty{facts.category === 'meals' ? ', and this is one final restaurant receipt.' : '. Supporting evidence establishes required travel details.'}</label>
         {facts.category === 'meals' && <label>Optional reduced claim (GBP)<input inputMode="decimal" value={claimLimit} onChange={event => setClaimLimit(event.target.value)} placeholder="Blank uses the policy calculation"/><span>The claim stays within the policy limit. The original receipt total is preserved.</span></label>}

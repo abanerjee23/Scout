@@ -9,8 +9,8 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-from unloop.contracts import parse_extraction, validate_context
-from unloop.fixture_check import load_dataset
+from scout.contracts import parse_extraction, validate_context
+from scout.fixture_check import load_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
 GATES = ROOT / "docs/validation/PHASE_2_RELEASE_GATES.json"

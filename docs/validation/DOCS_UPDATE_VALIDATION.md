@@ -10,7 +10,7 @@ Status: passed documentation verification.
 
 | Check | Result |
 |---|---|
-| Root documentation | Exactly Architecture.md, BUILD_PLAN.md, README.md and Unloop_Vision.md |
+| Root documentation | Exactly Architecture.md, BUILD_PLAN.md, README.md and Scout_Vision.md |
 | Supporting organization | Agent, policy, integration, product and validation documents grouped under docs/ |
 | Active relative links and heading anchors | All checked targets resolve; includes root docs, supporting docs, fixture/migration guidance and archive index |
 | Archived originals | Ten originals match the stored SHA256 manifest, including previous diagrams and validation record |
@@ -32,6 +32,6 @@ Future integration work must implement and test the revised session, Gmail and p
 
 ## Current documentation checkpoint on 8 October 2026
 
-The owner requested all completed source work integrated into GitHub and documentation reconciled before model migration. Consolidated [PR #5](https://github.com/abanerjee23/UnLoop/pull/5) contains the earlier PR #3/#4 heads and preserves history. Current documentation now records the local workflow through approval/export, reviewed policy activation, Arize AX implementation, migration 0008 and the remaining live gates. The original audit and phase measurements remain dated evidence. The original BUILD_PLAN, archived originals, fixture labels and frozen release gates are preserved.
+The owner requested all completed source work integrated into GitHub and documentation reconciled before model migration. Consolidated [PR #5](https://github.com/abanerjee23/Scout/pull/5) contains the earlier PR #3/#4 heads and preserves history. Current documentation now records the local workflow through approval/export, reviewed policy activation, Arize AX implementation, migration 0008 and the remaining live gates. The original audit and phase measurements remain dated evidence. The original BUILD_PLAN, archived originals, fixture labels and frozen release gates are preserved.
 
 Read-back review, relative file/heading-link checks, archive SHA256 checks and `git diff --check` pass. No runtime, dependency, migration or frozen-label change is part of this documentation checkpoint. The preceding exact source `50ab8b0` passed 382 backend and 20 Chromium checks in GitHub CI; source/docs and merge CI are recorded on the PR. No paid provider call, private-account setup, database migration, public deployment or Gmail consent change occurred.

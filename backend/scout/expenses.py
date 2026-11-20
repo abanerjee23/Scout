@@ -10,8 +10,8 @@ from fastapi import APIRouter, Request
 from pydantic import Field, model_validator
 from sqlalchemy import select
 
-from unloop.api import ApiProblem, Db, MutationOwner, Owner
-from unloop.category_fields import (
+from scout.api import ApiProblem, Db, MutationOwner, Owner
+from scout.category_fields import (
     ALL_FIELDS,
     CATEGORY_FIELDS,
     active_fields,
@@ -19,10 +19,10 @@ from unloop.category_fields import (
     normalize_locations,
     required,
 )
-from unloop.contracts import StrictModel
-from unloop.evidence import own_report
-from unloop.fx import currency
-from unloop.models import (
+from scout.contracts import StrictModel
+from scout.evidence import own_report
+from scout.fx import currency
+from scout.models import (
     ApprovedLine,
     Document,
     EvidenceLink,
@@ -32,7 +32,7 @@ from unloop.models import (
     ExpenseRevision,
     ExtractionSuggestion,
 )
-from unloop.policy_registry import explain
+from scout.policy_registry import explain
 
 router = APIRouter(prefix="/api")
 REQUIRED = [

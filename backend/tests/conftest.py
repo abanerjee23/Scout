@@ -2,8 +2,8 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
+from scout import create_app
 from sqlalchemy import text
-from unloop import create_app
 
 from scripts.postgres_test_support import isolated_database, isolated_schema
 
@@ -28,7 +28,7 @@ def app_config(postgres):
         connection.execute(text("TRUNCATE reports, demo_profiles, demo_sessions CASCADE"))
     return {
         "DATABASE_URL": url,
-        "UNLOOP_TEST_SCHEMA": isolated_schema(engine),
+        "SCOUT_TEST_SCHEMA": isolated_schema(engine),
         "APP_ORIGIN": ORIGIN,
         "SESSION_COOKIE_SECURE": "true",
     }

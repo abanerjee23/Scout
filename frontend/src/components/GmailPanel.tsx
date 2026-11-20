@@ -37,7 +37,7 @@ export default function GmailPanel({ report, session, onImported, onError }: { r
   };
   return <section className="w-evidence" aria-label="Gmail evidence">
     <h3>Optional Gmail evidence</h3>
-    <p>Google read-only permission can read broadly. Unloop searches only the separately authorized report window. No send, modify or continuous monitoring.</p>
+    <p>Google read-only permission can read broadly. Scout searches only the separately authorized report window. No send, modify or continuous monitoring.</p>
     <p>Demo mailbox: aban.hackathon@gmail.com. Manual uploads work independently.</p>
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
     {!connection ? <p role="status">Loading Gmail status…</p> : !connection.configured ? <p>Gmail is not configured. Use manual uploads; no mailbox is connected or scanned.</p> : <>

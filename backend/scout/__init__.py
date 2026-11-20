@@ -13,19 +13,19 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from unloop.api import ApiProblem, router
-from unloop.database import Settings, postgres_engine
-from unloop.evidence import UploadBodyLimit
-from unloop.evidence import router as evidence_router
-from unloop.evidence_validation import MAX_REQUEST_BYTES
-from unloop.expenses import router as expense_router
-from unloop.extraction import A1Settings
-from unloop.gmail import router as gmail_router
-from unloop.gmail_provider import GmailFailure, GmailSettings, GoogleAdapter
-from unloop.meal_policy import MealPolicy
-from unloop.policy_questions import router as policy_question_router
-from unloop.policy_registry import router as policy_router
-from unloop.review import router as review_router
+from scout.api import ApiProblem, router
+from scout.database import Settings, postgres_engine
+from scout.evidence import UploadBodyLimit
+from scout.evidence import router as evidence_router
+from scout.evidence_validation import MAX_REQUEST_BYTES
+from scout.expenses import router as expense_router
+from scout.extraction import A1Settings
+from scout.gmail import router as gmail_router
+from scout.gmail_provider import GmailFailure, GmailSettings, GoogleAdapter
+from scout.meal_policy import MealPolicy
+from scout.policy_questions import router as policy_question_router
+from scout.policy_registry import router as policy_router
+from scout.review import router as review_router
 
 
 def create_app(test_config: dict | None = None) -> FastAPI:
@@ -44,7 +44,7 @@ def create_app(test_config: dict | None = None) -> FastAPI:
         if engine is not None:
             engine.dispose()
 
-    app = FastAPI(title="Unloop", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="Scout", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.settings, app.state.engine = settings, engine
     values = {**os.environ, **(test_config or {})}
     app.state.a1_settings = A1Settings.load(values)
@@ -214,7 +214,7 @@ def create_app(test_config: dict | None = None) -> FastAPI:
     app.include_router(policy_router)
     app.include_router(policy_question_router)
     app.include_router(review_router)
-    static = os.environ.get("UNLOOP_STATIC_DIR")
+    static = os.environ.get("SCOUT_STATIC_DIR") or os.environ.get("UNLOOP_STATIC_DIR")
     if static:
         root = Path(static).resolve()
         app.mount("/assets", StaticFiles(directory=root / "assets"), name="assets")

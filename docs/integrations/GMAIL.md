@@ -3,7 +3,7 @@
 Updated: 8 October 2026
 Status: Phase 1C implemented and locally tested; actual full-version Gmail consent/bytes and hosted deployment remain unverified. See [validation](../validation/PHASE_1C_VALIDATION.md) and [deployment handoff](PHASE_1C_DEPLOYMENT.md).
 
-[Vision](../../Unloop_Vision.md), [architecture](../../Architecture.md) and [build plan](../../BUILD_PLAN.md) govern the product. This document specifies optional Gmail intake alongside independent JPEG/PNG/PDF uploads.
+[Vision](../../Scout_Vision.md), [architecture](../../Architecture.md) and [build plan](../../BUILD_PLAN.md) govern the product. This document specifies optional Gmail intake alongside independent JPEG/PNG/PDF uploads.
 
 ## Existing assets and current boundary
 
@@ -20,7 +20,7 @@ Keep the demo mailbox restriction visible. Report creation needs no manager deta
 5. Shared intake validates files, stores original bytes in PostgreSQL and queues the same extraction flow used by uploads. Imported evidence retains Gmail provenance; intake source does not change submission eligibility. Do not label every import as an upload or require a special AI source flag to submit.
 6. Return scanned/imported/skipped counts and visible partial results. Questions about uncertain expense dates or attachment association open the relevant expense automatically beside chat. Technical failure does not turn uncertain evidence into a ready claim.
 
-Read-only Gmail scope can read broadly within the mailbox; Google does not enforce a receipt-only or date-only permission. Explain this at connection, while Unloop enforces the disclosed bounded search. Do not request send/modify access for this feature. [Gmail scopes](https://developers.google.com/workspace/gmail/api/auth/scopes)
+Read-only Gmail scope can read broadly within the mailbox; Google does not enforce a receipt-only or date-only permission. Explain this at connection, while Scout enforces the disclosed bounded search. Do not request send/modify access for this feature. [Gmail scopes](https://developers.google.com/workspace/gmail/api/auth/scopes)
 
 ## Search and operating limits
 

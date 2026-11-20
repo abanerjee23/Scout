@@ -9,7 +9,7 @@ import httpx
 from iso4217 import Currency
 from sqlalchemy import select
 
-from unloop.models import FxObservation
+from scout.models import FxObservation
 
 
 class FxPending(Exception):

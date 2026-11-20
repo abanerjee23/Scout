@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import Field, model_validator
 
-from unloop.contracts import StrictModel
+from scout.contracts import StrictModel
 
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = {"breakfast": Decimal("15"), "lunch": Decimal("25"), "dinner": Decimal("50")}

@@ -46,7 +46,7 @@ def main():
             "DOCKER_CERT_PATH",
         }
     }
-    with tempfile.TemporaryDirectory(prefix="unloop-image-verification-") as directory:
+    with tempfile.TemporaryDirectory(prefix="scout-image-verification-") as directory:
         recipe = Path(directory) / "Dockerfile"
         recipe.write_text(verification_recipe((ROOT / "Dockerfile").read_text()))
         subprocess.run(
@@ -61,7 +61,7 @@ def main():
                 "--secret",
                 "id=proxy_bundle,src=/etc/ssl/certs/ca-certificates.crt",
                 "--tag",
-                "unloop-phase1c:test",
+                "scout-phase1c:test",
                 str(ROOT),
             ],
             env=environment,

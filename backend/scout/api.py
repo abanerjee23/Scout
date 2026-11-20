@@ -11,8 +11,8 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from unloop.intake import ConfirmationInput, EmptyInput, PersonaInput, ProposalInput, parse_report
-from unloop.models import DemoProfile, DemoSession, Report
+from scout.intake import ConfirmationInput, EmptyInput, PersonaInput, ProposalInput, parse_report
+from scout.models import DemoProfile, DemoSession, Report
 
 router = APIRouter(prefix="/api")
 PROPOSAL_TTL_SECONDS = 20 * 60
@@ -128,7 +128,7 @@ def proposal_signer(owner: DemoSession):
 
 @router.get("/health")
 def health():
-    return {"service": "unloop", "status": "ok"}
+    return {"service": "scout", "status": "ok"}
 
 
 @router.get("/readiness")
@@ -137,7 +137,7 @@ def readiness(db: Db):
     if version != "0008_phase5_review":
         raise ApiProblem(503, "migration_required", "Apply the database migrations.")
     db.execute(select(DemoSession.id).limit(1))
-    return {"service": "unloop", "database": "ready", "schemaVersion": version}
+    return {"service": "scout", "database": "ready", "schemaVersion": version}
 
 
 @router.get("/session")

@@ -2,7 +2,7 @@
 
 Updated: 8 October 2026.
 
-Start with the [current delivery ledger and live backlog](product/BUILD_STATUS.md) for completed work and pending steps. The root [vision](../Unloop_Vision.md), [architecture](../Architecture.md) and [README](../README.md) describe the current application. [BUILD_PLAN](../BUILD_PLAN.md) is preserved as the original plan; explicit later decisions in the ledger and iteration log supersede its framework, policy and provider settings.
+Start with the [current delivery ledger and live backlog](product/BUILD_STATUS.md) for completed work and pending steps. The root [vision](../Scout_Vision.md), [architecture](../Architecture.md) and [README](../README.md) describe the current application. [BUILD_PLAN](../BUILD_PLAN.md) is preserved as the original plan; explicit later decisions in the ledger and iteration log supersede its framework, policy and provider settings.
 
 | Folder | Active content |
 |---|---|

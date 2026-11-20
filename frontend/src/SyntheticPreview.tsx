@@ -28,7 +28,7 @@ export default function SyntheticPreview() {
     fetch('/api/health', { signal: abort.signal }).then(async response => {
       if (!response.ok) throw new Error('API unavailable');
       const data = await response.json();
-      if (data.service !== 'unloop' || data.status !== 'ok') throw new Error('Wrong service');
+      if (data.service !== 'scout' || data.status !== 'ok') throw new Error('Wrong service');
       setHealth('Local API connected');
     }).catch(() => setHealth('Local API offline — start the API on port 5001'))
       .finally(() => window.clearTimeout(timer));
@@ -36,7 +36,7 @@ export default function SyntheticPreview() {
   }, []);
   const money = (value: string) => value === '—' ? value : '£' + value;
   return <div className="app">
-    <header className="topbar"><a className="brand" href="/" aria-label="Unloop home"><span className="brandmark" aria-hidden="true">u</span>unloop</a><span className="preview-tag">Local design preview</span></header>
+    <header className="topbar"><a className="brand" href="/" aria-label="Scout home"><span className="brandmark" aria-hidden="true">s</span>Scout</a><span className="preview-tag">Local design preview</span></header>
     <main>
       <div className="page-heading"><div><p className="breadcrumb">Expenses / Example report</p><h1>A clearer path to your claim.</h1><p className="intro">Keep the receipt. See what you can claim. Review it all in one place.</p></div><span className="draft">Example draft</span></div>
       <aside className="preview-note"><strong>Synthetic examples only.</strong> These are expected outcomes, not AI results. This preview does not upload or save receipts.</aside>

@@ -99,7 +99,7 @@ class AirFields(StrictModel):
     def validate_air(self):
         if self.journeyType.value and self.journeyType.value not in {"oneWay", "return"}:
             raise ValueError("Unknown journey type")
-        from unloop.category_fields import cabin
+        from scout.category_fields import cabin
 
         if self.cabinClass.value and cabin(self.cabinClass.value) is None:
             raise ValueError("Unmapped cabin must remain unresolved")
@@ -219,7 +219,7 @@ class CategoryExtractionResult(ExtractionResult):
 
     @model_validator(mode="after")
     def check_complete(self):
-        from unloop.category_fields import required
+        from scout.category_fields import required
 
         category = self.classification.value
         expected = {"meals": MealFields, "air": AirFields, "groundTransport": GroundFields}

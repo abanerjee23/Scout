@@ -9,7 +9,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import text
 
-from unloop.database import Settings, postgres_engine
+from scout.database import Settings, postgres_engine
 
 
 def migrate():
@@ -47,7 +47,7 @@ def main():
     else:
         # OAuth callback codes must never appear in Uvicorn access logs.
         uvicorn.run(
-            "unloop:create_app",
+            "scout:create_app",
             factory=True,
             host="0.0.0.0",
             port=int(os.environ.get("PORT", "8000")),

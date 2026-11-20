@@ -5,8 +5,8 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from unloop.extraction import ExtractionFailure
-from unloop.models import ModelBudget
+from scout.extraction import ExtractionFailure
+from scout.models import ModelBudget
 
 
 def reserve(db, settings, owner_id=None):

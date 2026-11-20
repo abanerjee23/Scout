@@ -4,12 +4,12 @@ import hashlib
 from uuid import uuid4
 
 import pytest
+from scout.models import ModelBudget, PolicyChunk
+from scout.policy_index import DIMENSIONS, GuidanceUnavailable, build_index, retrieve
+from scout.policy_questions import accept_answer, run_question_once
+from scout.policy_registry import registry
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
-from unloop.models import ModelBudget, PolicyChunk
-from unloop.policy_index import DIMENSIONS, GuidanceUnavailable, build_index, retrieve
-from unloop.policy_questions import accept_answer, run_question_once
-from unloop.policy_registry import registry
 
 from backend.tests.test_meals import TEST_LIMITS, TEST_POLICY, run
 from backend.tests.test_meals import meal as meal

@@ -10,7 +10,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from unloop.category_fields import (
+from scout.category_fields import (
     CATEGORY_FIELDS,
     active_fields,
     blocking_issue,
@@ -18,8 +18,8 @@ from unloop.category_fields import (
     normalize_locations,
     required,
 )
-from unloop.contracts import ExtractionResult, parse_extraction, validate_context
-from unloop.expenses import (
+from scout.contracts import ExtractionResult, parse_extraction, validate_context
+from scout.expenses import (
     FIELDS,
     check_facts,
     meal_slot,
@@ -27,9 +27,9 @@ from unloop.expenses import (
     receipt_eligible,
     refresh_conflicts,
 )
-from unloop.extraction import MODEL, PROMPT_VERSION, ExtractionFailure
-from unloop.fx import FxPending, saved, validate_observation
-from unloop.models import (
+from scout.extraction import MODEL, PROMPT_VERSION, ExtractionFailure
+from scout.fx import FxPending, saved, validate_observation
+from scout.models import (
     DemoProfile,
     DemoSession,
     Document,
@@ -40,9 +40,9 @@ from unloop.models import (
     ExtractionSuggestion,
     FxObservation,
 )
-from unloop.observability import observe
-from unloop.policy_registry import store_policy
-from unloop.provider_budget import reserve
+from scout.observability import observe
+from scout.policy_registry import store_policy
+from scout.provider_budget import reserve
 
 
 @dataclass(frozen=True)

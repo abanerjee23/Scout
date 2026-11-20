@@ -13,11 +13,11 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from pydantic import Field
 from sqlalchemy import func, select
 
-from unloop.api import ApiProblem, Db, MutationOwner, Owner, employee, report_view
-from unloop.contracts import StrictModel
-from unloop.evidence import own_report
-from unloop.expenses import meal_slot, ready_facts, refresh_conflicts
-from unloop.models import (
+from scout.api import ApiProblem, Db, MutationOwner, Owner, employee, report_view
+from scout.contracts import StrictModel
+from scout.evidence import own_report
+from scout.expenses import meal_slot, ready_facts, refresh_conflicts
+from scout.models import (
     ApprovalRelease,
     ApprovedLine,
     ApprovedMealSlot,
@@ -32,7 +32,7 @@ from unloop.models import (
     Submission,
     SubmittedLine,
 )
-from unloop.policy_registry import registry
+from scout.policy_registry import registry
 
 router = APIRouter(prefix="/api")
 Id = Annotated[UUID, Field(strict=False)]

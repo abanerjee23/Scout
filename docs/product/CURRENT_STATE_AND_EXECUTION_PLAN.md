@@ -1,8 +1,8 @@
-# Unloop — Current state and Codex execution plan
+# Scout — Current state and Codex execution plan
 
 > Historical pre-implementation audit from 7 October. Local FastAPI expense preparation, policy guidance, submission, partial approvals, approved-data API and Arize integration have since been implemented and tested. Use the [current delivery ledger and live backlog](BUILD_STATUS.md) for present status. The dated matrix and audit-only permissions below describe that original audit, not the current task.
 
-Audit date: 7 October 2026 (Europe/London). Repository inspected: `/Users/abhinavbanerjee/projects/vouch`. Configured remote: `https://github.com/abanerjee23/UnLoop.git`. Local branch: `main`, with **no commits and no tracked files** at audit time. The remote advertised **no branches or tags**. This report describes the inspected filesystem, not an identifiable released commit.
+Audit date: 7 October 2026 (Europe/London). Repository inspected: `/Users/abhinavbanerjee/projects/scout`. Configured remote: `https://github.com/abanerjee23/scout.git`. Local branch: `main`, with **no commits and no tracked files** at audit time. The remote advertised **no branches or tags**. This report describes the inspected filesystem, not an identifiable released commit.
 
 ## 1. Executive summary
 
@@ -60,14 +60,14 @@ Matrix rows below refer to these exact files/functions. Each entry states both t
 
 | Evidence ID | Actual path / component / observation |
 |---|---|
-| **E0** | Entire active source inventory: six Python modules in `backend/unloop`, three backend test modules, three frontend source files, build/browser/TypeScript configuration, one browser test file, and one helper script. `create_app().url_map` contains Flask's default static rule and `/api/health` only. No business endpoints/services or additional application packages were found. `pyproject.toml`/`uv.lock` have no SQLAlchemy, Alembic, PostgreSQL driver, Agents SDK, Gmail or Galileo integration packages. No Railway/Docker/Procfile deployment configuration exists. |
-| **E1** | [backend/unloop/__init__.py](../../backend/unloop/__init__.py): `create_app`, `health`, JSON 404 handler; `MAX_CONTENT_LENGTH = 10 * 1024 * 1024`. Health explicitly returns `phase=scaffold`, `persistence=false`. No report/session/upload handler or React build serving. |
+| **E0** | Entire active source inventory: six Python modules in `backend/scout`, three backend test modules, three frontend source files, build/browser/TypeScript configuration, one browser test file, and one helper script. `create_app().url_map` contains Flask's default static rule and `/api/health` only. No business endpoints/services or additional application packages were found. `pyproject.toml`/`uv.lock` have no SQLAlchemy, Alembic, PostgreSQL driver, Agents SDK, Gmail or Galileo integration packages. No Railway/Docker/Procfile deployment configuration exists. |
+| **E1** | [backend/scout/__init__.py](../../backend/scout/__init__.py): `create_app`, `health`, JSON 404 handler; `MAX_CONTENT_LENGTH = 10 * 1024 * 1024`. Health explicitly returns `phase=scaffold`, `persistence=false`. No report/session/upload handler or React build serving. |
 | **E2** | [frontend/src/App.tsx](../../frontend/src/App.tsx): `examples`, `App`, local `selected`/`showReceipt` state, health fetch with abort timeout, static report header and receipt text, disabled upload/save. No chat, persona, persistence or mutation fetch. |
 | **E3** | [frontend/src/styles.css](../../frontend/src/styles.css), [main.tsx](../../frontend/src/main.tsx), [index.html](../../frontend/index.html): responsive synthetic workspace, React mount and preview title. Mobile CSS hides the upload button at widths below 700px. |
-| **E4** | [backend/unloop/contracts.py](../../backend/unloop/contracts.py): `StrictModel`, `FieldResult.check_support`, `CommonFields.validate_values`, `MealFields.validate_meal`, `ExtractionResult.check_complete`, `validate_context`. Executable Meal schema v0.1; selected numeric/date/enum/reference checks only; no input contract, persistence or model run. |
-| **E5** | [backend/unloop/fixture_check.py](../../backend/unloop/fixture_check.py): `load_dataset`, `validate_case`, `check_all`, `LIMITS`. Decimal cap/rate calculations validate expected labels offline. This module is not imported by the Flask app or worker. |
-| **E6** | [backend/unloop/worker.py](../../backend/unloop/worker.py): `main` supports `--check`; normal execution exits with code 2 and “Queue processing is not implemented yet.” |
-| **E7** | [backend/unloop/doctor.py](../../backend/unloop/doctor.py), [.env.example](../../.env.example): inherited-variable presence only; no `.env` loader or connections. Supabase Auth-era variables remain. Gmail/session/token configuration is absent from this template. |
+| **E4** | [backend/scout/contracts.py](../../backend/scout/contracts.py): `StrictModel`, `FieldResult.check_support`, `CommonFields.validate_values`, `MealFields.validate_meal`, `ExtractionResult.check_complete`, `validate_context`. Executable Meal schema v0.1; selected numeric/date/enum/reference checks only; no input contract, persistence or model run. |
+| **E5** | [backend/scout/fixture_check.py](../../backend/scout/fixture_check.py): `load_dataset`, `validate_case`, `check_all`, `LIMITS`. Decimal cap/rate calculations validate expected labels offline. This module is not imported by the Flask app or worker. |
+| **E6** | [backend/scout/worker.py](../../backend/scout/worker.py): `main` supports `--check`; normal execution exits with code 2 and “Queue processing is not implemented yet.” |
+| **E7** | [backend/scout/doctor.py](../../backend/scout/doctor.py), [.env.example](../../.env.example): inherited-variable presence only; no `.env` loader or connections. Supabase Auth-era variables remain. Gmail/session/token configuration is absent from this template. |
 | **E8** | [pyproject.toml](../../pyproject.toml), [uv.lock](../../uv.lock), [frontend/package.json](../../frontend/package.json), [package-lock.json](../../frontend/package-lock.json), [.python-version](../../.python-version): Flask/Pydantic runtime; pytest/Ruff/Pillow dev tools; React/TypeScript/Vite/Playwright frontend. Python 3.12 selected; frontend requires Node ≥22.12. |
 | **E9** | [backend/tests/test_app.py](../../backend/tests/test_app.py): `test_liveness_does_not_claim_provider_readiness`, `test_scaffold_does_not_expose_fixtures_or_writes`. Report GET/POST return 404. [test_contracts.py](../../backend/tests/test_contracts.py): numeric/missing/extra output/reference/revision/category rejection. [test_fixtures.py](../../backend/tests/test_fixtures.py): offline label consistency and explicit VAT evidence. 17 parametrized test cases pass. |
 | **E10** | [frontend/tests/preview.spec.ts](../../frontend/tests/preview.spec.ts), [playwright.config.ts](../../frontend/playwright.config.ts), [vite.config.ts](../../frontend/vite.config.ts), [tsconfig.json](../../frontend/tsconfig.json): two tests of static preview, stubbed health success/failure, receipt visibility, disabled save and 390px overflow. Vite dev proxy is `/api` → localhost:5001. No real API workflow browser test. |
@@ -75,9 +75,9 @@ Matrix rows below refer to these exact files/functions. Each entry states both t
 | **E12** | [backend/migrations/README.md](../../backend/migrations/README.md): guidance only. No Alembic initialization, revision, ORM model or database connection. |
 | **E13** | [.github/workflows/checks.yml](../../.github/workflows/checks.yml): push/PR backend lint/tests/fixtures and frontend install/build/browser tests; no DB integration job, deployment or worker check in CI. [.gitignore](../../.gitignore) excludes secrets/dependencies/caches/generated artifacts. |
 | **E14** | [Synthetic_T&E_Policy.md](../policy/Synthetic_T&E_Policy.md): draft v0.2, inactive, no effective date; clauses are design inputs, not executed policy. [Receipt_Extraction_Agent.md](../agents/Receipt_Extraction_Agent.md): design v0.2 explicitly identifies schema v0.1 and missing integration gates. |
-| **E15** | [GMAIL.md](../integrations/GMAIL.md), [Architecture.md](../../Architecture.md), [Unloop_Vision.md](../../Unloop_Vision.md): agreed ownership/integration/workflow contracts; existing GCP/hackathon assets are asserted reference assets, not exercised here. |
+| **E15** | [GMAIL.md](../integrations/GMAIL.md), [Architecture.md](../../Architecture.md), [Scout_Vision.md](../../Scout_Vision.md): agreed ownership/integration/workflow contracts; existing GCP/hackathon assets are asserted reference assets, not exercised here. |
 | **E16** | [BUILD_PLAN.md](../../BUILD_PLAN.md), [DELIVERY_WORKFLOW.md](DELIVERY_WORKFLOW.md), [PRODUCT_ITERATION_LOG.md](PRODUCT_ITERATION_LOG.md), [README.md](../../README.md): current phase/order/shipping rules. ITER-003 is still “Validating” with pending publication. [ITER-001_VALIDATION.md](../validation/ITER-001_VALIDATION.md) and [DOCS_UPDATE_VALIDATION.md](../validation/DOCS_UPDATE_VALIDATION.md) retain dated historical evidence. |
-| **E17** | Read-only Git checks: `git status --short` shows project files untracked; `git ls-files` empty; `git log` reports no commits; branch `main`; `origin` matches full-version UnLoop; `git ls-remote --heads --tags origin` succeeds with no refs. No commit, PR or Actions result can be inferred. |
+| **E17** | Read-only Git checks: `git status --short` shows project files untracked; `git ls-files` empty; `git log` reports no commits; branch `main`; `origin` matches full-version Scout; `git ls-remote --heads --tags origin` succeeds with no refs. No commit, PR or Actions result can be inferred. |
 | **E18** | Fresh audit checks in section 6; inline Pydantic probes accept non-ISO `ZZZ`, an ambiguous field without references, and a complete result with an unreadable/supporting-only document finding. No source tests or application code were edited to run these probes. |
 
 The full source-of-truth reading covers all 154 lines of the build plan, 123 of the vision, 188 of the architecture, 266 of A1, 223 of policy, 49 of Gmail, 173 of iteration log and 37 of delivery workflow, plus their local validation/navigation/fixture references. Archived login/manual-only/split designs are superseded. No recent Git history exists; documentation dates and archive checksums are historical context only.
@@ -353,8 +353,8 @@ No rewrite or framework replacement is warranted. Most conflicts are stale previ
 |---|---|---|
 | `uv run --frozen ruff check backend scripts` | Pass | Existing Python source lint. |
 | `uv run --frozen pytest -q` | **17 passed**, 0.21s | Health, Meal schema/context and fixture tests; no DB/provider/workflow tests. |
-| `uv run --frozen python -m unloop.fixture_check` | **24 cases**, 12/12 split, `modelRuns: 0` | Expected-value/source integrity, not extraction quality. |
-| `uv run --frozen python -m unloop.worker --check` | Pass, explicitly says queue not configured | Module entry point only. |
+| `uv run --frozen python -m scout.fixture_check` | **24 cases**, 12/12 split, `modelRuns: 0` | Expected-value/source integrity, not extraction quality. |
+| `uv run --frozen python -m scout.worker --check` | Pass, explicitly says queue not configured | Module entry point only. |
 | `npm run build --prefix frontend` | Pass, TypeScript check and Vite build, 29 modules | Produces static bundle; no hosted integration. |
 | `npm test --prefix frontend` | **2 passed**, 6.3s | Health stub/static values/evidence toggle/disabled save/mobile overflow only. |
 | Real HTTP health smoke | 200 from an ephemeral localhost Werkzeug server | `service=unloop`, `status=ok`, `phase=scaffold`, `persistence=false`; server shut down after request. |
@@ -454,7 +454,7 @@ Isolation of Cloud files does **not** isolate a shared database or mailbox. Two 
 
 ## 10. Simple branch and merge strategy
 
-1. Have one local Codex task publish the existing baseline to **UnLoop**, not **Un-Loop**. Confirm the remote is still empty before establishing `main`. Include this audit. No feature edits are necessary for that baseline.
+1. Have one local Codex task publish the existing baseline to **Scout**, not **Un-Loop**. Confirm the remote is still empty before establishing `main`. Include this audit. No feature edits are necessary for that baseline.
 2. Connect the published repository to a Codex Cloud environment. Prepare Python 3.12/uv, Node 22.12+ (matching CI), `uv sync --frozen`, `npm ci --prefix frontend`, and Playwright Chromium. Configure a disposable PostgreSQL test database for 1A and securely supply a non-production Supabase `DATABASE_URL` for the live persistence gate. No Gmail/model keys are needed for 1A.
 3. Start T1 from the latest published `main`; request branch `codex/phase-1a` and one PR. Review its summary/diff/test evidence and wait for required CI before merging in GitHub.
 4. Start T2 from the newly merged `main`, then T3 the same way. Ask Codex to handle normal branch updates/conflict resolution; do not hand-edit rebase commands. If two independent PRs are open, merge one first, have the second update from `main`, rerun checks, then merge it.
@@ -467,7 +467,7 @@ Branch names in section 8 are suggestions to request in each task, not branches 
 | Hotspot | Why conflicts are likely | Simple prevention |
 |---|---|---|
 | `frontend/src/App.tsx`, `styles.css`, `main.tsx` | Every persona/chat/report/evidence feature initially lands in the same tiny UI. | One UI owner per increment; extract components within that increment, not simultaneous competing rewrites. |
-| `backend/unloop/__init__.py` | Session/db/route/health/static-serving registration converge here. | Keep additions modular and serialize app-factory edits. |
+| `backend/scout/__init__.py` | Session/db/route/health/static-serving registration converge here. | Keep additions modular and serialize app-factory edits. |
 | `backend/migrations/**` and new models | Competing revision parents, ownership keys and table contracts. | One migration author; merge base migrations before dependent tasks. |
 | `contracts.py` and future workflow/calculation/policy DTOs | Intake, model, revisions, source versions and approval snapshots share assumptions. | Merge a contract first; independent adapters consume it. |
 | `pyproject.toml`, `uv.lock`, frontend manifests/lock | New driver/SDK/test/build dependencies affect the same locks. | Dependency changes owned by main feature task; second task avoids them. |
@@ -498,11 +498,11 @@ One agent, branch **`codex/phase-1a`**, one reviewable PR, no manual worktree. K
 Paste this **after** the reviewed baseline and audit exist on `main`, Cloud setup can run the scaffold checks, and PostgreSQL test access is configured. Supply server credentials through secure environment configuration, not the prompt.
 
 ```text
-Act as lead engineer for abanerjee23/UnLoop (the full-version repository, NOT abanerjee23/Un-Loop).
+Act as lead engineer for abanerjee23/Scout (the full-version repository, NOT abanerjee23/Un-Loop).
 
 Implement only Phase 1A: server-owned demo persona sessions + explicitly confirmed report creation + PostgreSQL persistence/reopen. Use one implementation agent and branch codex/phase-1a from latest main. Do not start Phase 1B uploads/jobs, Phase 1C Gmail, live extraction, FX, policy assessment, submission or approvals.
 
-First verify a committed published baseline exists and record the starting commit. Read the COMPLETE BUILD_PLAN.md, Unloop_Vision.md, Architecture.md, docs/product/CURRENT_STATE_AND_EXECUTION_PLAN.md, docs/product/DELIVERY_WORKFLOW.md, docs/product/PRODUCT_ITERATION_LOG.md, docs/agents/Receipt_Extraction_Agent.md, docs/policy/Synthetic_T&E_Policy.md and docs/integrations/GMAIL.md. Follow repo/user AGENTS guidance: user value, deterministic where sufficient, evaluation-first, reliability, isolation and honest integration evidence. Archived login/manual-only/employee-split designs are historical only. Project-specific Galileo remains the design baseline; no tooling migration is in scope.
+First verify a committed published baseline exists and record the starting commit. Read the COMPLETE BUILD_PLAN.md, Scout_Vision.md, Architecture.md, docs/product/CURRENT_STATE_AND_EXECUTION_PLAN.md, docs/product/DELIVERY_WORKFLOW.md, docs/product/PRODUCT_ITERATION_LOG.md, docs/agents/Receipt_Extraction_Agent.md, docs/policy/Synthetic_T&E_Policy.md and docs/integrations/GMAIL.md. Follow repo/user AGENTS guidance: user value, deterministic where sufficient, evaluation-first, reliability, isolation and honest integration evidence. Archived login/manual-only/employee-split designs are historical only. Project-specific Galileo remains the design baseline; no tooling migration is in scope.
 
 Current baseline is a static React/Vite Meal preview, Flask /api/health, Pydantic Meal output schema, fixtures and check-only worker. No database/session/report implementation exists. Inspect before editing; do not mistake hardcoded claims or fixture arithmetic for runtime services.
 

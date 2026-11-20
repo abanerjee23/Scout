@@ -213,7 +213,7 @@ def test_explicit_schema_survives_reuse_and_reconnect_without_startup_options(po
 
 
 def test_missing_generated_schema_fails_before_application_queries(postgres):
-    from unloop.database import SchemaSelectionError, postgres_engine
+    from scout.database import SchemaSelectionError, postgres_engine
 
     engine = postgres_engine(postgres[0], schema="unloop_test_" + "0" * 32)
     try:
@@ -226,7 +226,7 @@ def test_missing_generated_schema_fails_before_application_queries(postgres):
 
 @pytest.mark.parametrize("schema", ["public", "unloop_test_abc", "public; DROP SCHEMA public"])
 def test_schema_configuration_is_bounded(schema):
-    from unloop.database import Settings
+    from scout.database import Settings
 
     with pytest.raises(ValueError, match="Invalid isolated test schema"):
-        Settings.load({"UNLOOP_TEST_SCHEMA": schema})
+        Settings.load({"SCOUT_TEST_SCHEMA": schema})

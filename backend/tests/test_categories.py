@@ -3,14 +3,14 @@
 from copy import deepcopy
 
 import pytest
+from scout.category_fields import cabin
+from scout.contracts import CategoryExtractionResult, validate_context
+from scout.meal_policy import MealPolicy
+from scout.models import Expense
+from scout.policy_registry import registry
+from scout.worker import run_once
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from unloop.category_fields import cabin
-from unloop.contracts import CategoryExtractionResult, validate_context
-from unloop.meal_policy import MealPolicy
-from unloop.models import Expense
-from unloop.policy_registry import registry
-from unloop.worker import run_once
 
 from backend.tests.test_evidence import image_bytes, upload
 from backend.tests.test_meals import FACTS, TEST_POLICY, output, run
@@ -294,7 +294,7 @@ def test_ground_missing_optional_routes_do_not_block_but_conflicting_routes_paus
     assert run(postgres, OptionalRouteExtractor(GROUND), policy=POLICY)
     result = saved(client, meal)
     assert result["state"] == "review" and result["issues"] == []
-    from unloop.category_fields import blocking_issue
+    from scout.category_fields import blocking_issue
 
     assert blocking_issue("origin", "conflictingEvidence", GROUND)
 
@@ -308,7 +308,7 @@ def test_air_fixture_location_aliases_preserve_city_airport_distinction(client, 
     result = saved(client, meal)
     assert result["facts"]["origin"] == "LHR" and result["facts"]["destination"] == "Paris"
     assert result["provenance"]["factEvidence"]["origin"]["value"] == "  london  heathrow "
-    from unloop.category_fields import normalize_locations
+    from scout.category_fields import normalize_locations
 
     assert normalize_locations({"category": "air", "origin": "London"})["origin"] == "London"
     assert (

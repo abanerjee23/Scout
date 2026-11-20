@@ -38,7 +38,7 @@ These are scaffold/data preparation fixes, not evidence of better model behaviou
 
 - [Backend tests](../../backend/tests/)
 - [Browser tests](../../frontend/tests/preview.spec.ts)
-- [Fixture checker](../../backend/unloop/fixture_check.py)
+- [Fixture checker](../../backend/scout/fixture_check.py)
 - [Fixture guidance](../../fixtures/meals/README.md)
 - [Desktop capture](../../artifacts/local/phase0-desktop.png) and [mobile capture](../../artifacts/local/phase0-mobile.png) are local generated evidence; rerun browser tests to regenerate them.
 - [Run instructions](../../README.md)

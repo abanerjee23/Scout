@@ -11,9 +11,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 
 import pytest
-from unloop.meal_policy import MealPolicy
-from unloop.observability import ArizeSettings, _observe, observe, safe_metadata
-from unloop.policy_registry import registry
+from scout.meal_policy import MealPolicy
+from scout.observability import ArizeSettings, _observe, observe, safe_metadata
+from scout.policy_registry import registry
 
 from scripts.arize_eval import prepare, publish
 from scripts.policy_eval import load
@@ -22,7 +22,7 @@ CONFIG = {
     "ARIZE_ENABLED": "true",
     "ARIZE_API_KEY": "synthetic-key",
     "ARIZE_SPACE_ID": base64.b64encode(b"Space:synthetic").decode(),
-    "ARIZE_PROJECT_NAME": "unloop-test",
+    "ARIZE_PROJECT_NAME": "scout-test",
     "ARIZE_REGION": "eu-west-1a",
 }
 POLICY = MealPolicy.load(
@@ -62,7 +62,7 @@ def collector():
                     json.dumps(
                         {
                             "id": "synthetic-experiment",
-                            "name": "unloop-synthetic",
+                            "name": "scout-synthetic",
                             "space_id": CONFIG["ARIZE_SPACE_ID"],
                             "created_at": "2026-10-08T12:00:00Z",
                             "updated_at": "2026-10-08T12:00:00Z",
@@ -88,19 +88,19 @@ def configure(monkeypatch):
 
 def spawned_test_child(metadata, operation, queue):
     # This test target is importable by spawn; production has no custom endpoint setting.
-    from unloop.observability import _observation_child
+    from scout.observability import _observation_child
 
-    ArizeSettings.endpoint = property(lambda _self: os.environ["UNLOOP_TEST_COLLECTOR"])
+    ArizeSettings.endpoint = property(lambda _self: os.environ["SCOUT_TEST_COLLECTOR"])
     _observation_child(metadata, operation, queue)
 
 
 def test_real_spawned_export_process_reports_acceptance_without_private_metadata(monkeypatch):
-    import unloop.observability as telemetry
+    import scout.observability as telemetry
 
     configure(monkeypatch)
     with collector() as (server, requests):
         monkeypatch.setenv(
-            "UNLOOP_TEST_COLLECTOR", f"http://127.0.0.1:{server.server_port}/v1/traces"
+            "SCOUT_TEST_COLLECTOR", f"http://127.0.0.1:{server.server_port}/v1/traces"
         )
         monkeypatch.setattr(telemetry, "_observation_child", spawned_test_child)
         assert (
@@ -139,7 +139,7 @@ def test_account_region_routes_runtime_and_experiments_to_matching_hosts(monkeyp
 
     monkeypatch.setenv("ARIZE_REGION", region)
     monkeypatch.setattr(arize, "ArizeClient", client)
-    result = publish(prepare("policy", [], policy=POLICY), "unloop-synthetic", settings)
+    result = publish(prepare("policy", [], policy=POLICY), "scout-synthetic", settings)
     assert result.id == "synthetic"
     assert captured["config"].api_host == f"api.{suffix}"
 
@@ -331,7 +331,7 @@ def test_real_arize_sdk_posts_scores_to_local_experiment_endpoint():
             api_port=server.server_port,
             enable_caching=False,
         )
-        result = publish(packet, "unloop-synthetic", ArizeSettings.load(CONFIG), client=client)
+        result = publish(packet, "scout-synthetic", ArizeSettings.load(CONFIG), client=client)
         assert result.id == "synthetic-experiment"
         assert len(requests) == 1 and requests[0][0] == "/v2/experiments"
         body = json.loads(requests[0][2])

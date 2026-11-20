@@ -12,17 +12,17 @@ from uuid import UUID, uuid4
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from unloop.database import Settings, postgres_engine
-from unloop.evidence import bounded_validation
-from unloop.evidence_validation import InvalidDocument
-from unloop.expense_worker import run_expense_once
-from unloop.extraction import A1Settings, AgentsExtractor
-from unloop.fx import HistoricalFx
-from unloop.gmail import cleanup_expired, run_scan_once
-from unloop.gmail_provider import GmailSettings, GoogleAdapter
-from unloop.meal_policy import MealPolicy
-from unloop.models import DemoSession, Document, DocumentBytes, EvidenceJob, GmailScan
-from unloop.policy_questions import run_question_once
+from scout.database import Settings, postgres_engine
+from scout.evidence import bounded_validation
+from scout.evidence_validation import InvalidDocument
+from scout.expense_worker import run_expense_once
+from scout.extraction import A1Settings, AgentsExtractor
+from scout.fx import HistoricalFx
+from scout.gmail import cleanup_expired, run_scan_once
+from scout.gmail_provider import GmailSettings, GoogleAdapter
+from scout.meal_policy import MealPolicy
+from scout.models import DemoSession, Document, DocumentBytes, EvidenceJob, GmailScan
+from scout.policy_questions import run_question_once
 
 LEASE_SECONDS = 30
 MAX_ATTEMPTS = 3
@@ -212,7 +212,7 @@ def main():
                     )
                 if due:
                     scan_process = subprocess.Popen(
-                        [sys.executable, "-m", "unloop.worker", "--queue", "gmail", "--once"],
+                        [sys.executable, "-m", "scout.worker", "--queue", "gmail", "--once"],
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
                     )

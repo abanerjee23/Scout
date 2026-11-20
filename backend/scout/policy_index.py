@@ -9,10 +9,10 @@ from time import monotonic
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from unloop.models import PolicyChunk
-from unloop.observability import observe
-from unloop.policy_registry import CHECKLISTS, store_policy
-from unloop.provider_budget import reserve
+from scout.models import PolicyChunk
+from scout.observability import observe
+from scout.policy_registry import CHECKLISTS, store_policy
+from scout.provider_budget import reserve
 
 EMBED_MODEL = "text-embedding-3-small"
 DIMENSIONS = 1536
@@ -206,9 +206,9 @@ def retrieve(db, source, query_vector, question, *, category=None, mode="rag"):
 def main():
     import os
 
-    from unloop.database import Settings, postgres_engine
-    from unloop.extraction import A1Settings
-    from unloop.meal_policy import MealPolicy
+    from scout.database import Settings, postgres_engine
+    from scout.extraction import A1Settings
+    from scout.meal_policy import MealPolicy
 
     settings = Settings.load()
     policy, limits = MealPolicy.load(os.environ), A1Settings.load(os.environ)

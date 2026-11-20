@@ -10,13 +10,13 @@ from alembic import command
 from fastapi.testclient import TestClient
 from PIL import Image
 from pypdf import PdfWriter
+from scout import create_app
+from scout.evidence_validation import MAX_BYTES, InvalidDocument, validate_bytes
+from scout.models import Document, DocumentBytes, EvidenceJob, EvidenceLink
+from scout.worker import claim_job, finish_job, run_once
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from unloop import create_app
-from unloop.evidence_validation import MAX_BYTES, InvalidDocument, validate_bytes
-from unloop.models import Document, DocumentBytes, EvidenceJob, EvidenceLink
-from unloop.worker import claim_job, finish_job, run_once
 
 from backend.tests.test_hardening import migration_config
 from scripts.postgres_test_support import isolated_database
@@ -312,7 +312,7 @@ def test_worker_integrity_error_retains_original(client, postgres):
 
 
 def test_worker_timeout_is_retryable_and_sanitized(client, postgres, monkeypatch):
-    from unloop import worker
+    from scout import worker
 
     report, headers = report_and_headers(client)
     upload(client, report, headers)
@@ -347,7 +347,7 @@ def test_database_owner_constraints_reject_foreign_links(client, app_config, pos
     with TestClient(create_app(app_config), base_url=ORIGIN) as other:
         report_and_headers(other)
         with Session(postgres[1]) as db:
-            from unloop.models import Report
+            from scout.models import Report
 
             foreign = db.scalar(select(Report).where(Report.id != report))
             document = db.scalar(select(Document))
@@ -390,11 +390,11 @@ def test_structural_validator_hashes_original_bytes(content, mime):
 
 
 def test_streamed_request_limit_does_not_trust_small_declared_length(client, monkeypatch):
-    import unloop
+    import scout
 
     report, headers = report_and_headers(client)
     # Exercise the actual streaming boundary with a small cap rather than allocating 101 MiB.
-    monkeypatch.setattr(unloop, "MAX_REQUEST_BYTES", 64)
+    monkeypatch.setattr(scout, "MAX_REQUEST_BYTES", 64)
     result = upload(client, report, {**headers, "Content-Length": "1"})
     assert result.status_code == 413
     assert docs(client, report) == []
@@ -420,12 +420,12 @@ def test_real_worker_process_crash_then_new_process_recovers(client, postgres):
     env = {
         "PATH": os.environ.get("PATH", ""),
         "DATABASE_URL": postgres[0],
-        "UNLOOP_TEST_SCHEMA": isolated_schema(postgres[1]),
+        "SCOUT_TEST_SCHEMA": isolated_schema(postgres[1]),
     }
     # Abrupt OS-process exit after committing a lease: no final result/cleanup runs.
     code = (
-        "import os; from unloop.database import Settings,postgres_engine; "
-        "from unloop.worker import claim_job; s=Settings.load(); "
+        "import os; from scout.database import Settings,postgres_engine; "
+        "from scout.worker import claim_job; s=Settings.load(); "
         "e=postgres_engine(s.database_url,schema=s.database_schema); "
         "assert claim_job(e); os._exit(7)"
     )
@@ -440,7 +440,7 @@ def test_real_worker_process_crash_then_new_process_recovers(client, postgres):
     with postgres[1].begin() as connection:
         connection.execute(text("UPDATE evidence_jobs SET lease_until=now()-interval '1 second'"))
     recovered = subprocess.run(
-        [sys.executable, "-m", "unloop.worker", "--once"],
+        [sys.executable, "-m", "scout.worker", "--once"],
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -457,8 +457,8 @@ def test_upload_validation_releases_connection_and_rechecks_authority(
 ):
     from threading import Event
 
-    import unloop.evidence as evidence
-    from unloop.models import DemoSession
+    import scout.evidence as evidence
+    from scout.models import DemoSession
 
     report, headers = report_and_headers(client)
     entered, release = Event(), Event()

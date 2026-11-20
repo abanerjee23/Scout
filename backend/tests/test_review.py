@@ -9,12 +9,12 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
+from scout import create_app
+from scout.models import ApprovalRelease, ApprovedLine, ProcessingReady
+from scout.worker import run_once
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
-from unloop import create_app
-from unloop.models import ApprovalRelease, ApprovedLine, ProcessingReady
-from unloop.worker import run_once
 
 from backend.tests.test_evidence import upload
 from backend.tests.test_meals import TEST_POLICY, FakeExtractor, run

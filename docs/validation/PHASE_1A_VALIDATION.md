@@ -12,7 +12,7 @@ Starting baseline: `5fa19ba` (tested Phase 0 source and audit, established local
 
 ## Actual architecture
 
-- `backend/unloop/__init__.py`: FastAPI factory, sanitized errors, mutation origin/JSON/body boundary and no-store responses. No automatic schema writes on startup.
+- `backend/scout/__init__.py`: FastAPI factory, sanitized errors, mutation origin/JSON/body boundary and no-store responses. No automatic schema writes on startup.
 - `database.py`, `models.py`: PostgreSQL-only SQLAlchemy, session/profile/report entities.
 - `api.py`: authorized session/persona/proposal/confirmation/list/read routes; health/readiness separate.
 - `intake.py`: strict Pydantic input validation and deterministic bounded parsing; no model call.
@@ -42,7 +42,7 @@ Starting baseline: `5fa19ba` (tested Phase 0 source and audit, established local
 | Migration and metadata | Pass | Fresh random PostgreSQL schema migrated with Alembic; repeated upgrade and `alembic check` show alignment; only sessions/profiles/reports plus Alembic table. |
 | Empty/loading/error and narrow-screen states | Pass | Real browser creation/mobile correction/no-overflow; invalid session requires explicit new session; error/manager-empty UI; desktop/mobile screenshots inspected. |
 | Supabase PostgreSQL migration/create/reopen | **UNVERIFIED** | No Supabase `DATABASE_URL` was configured. Disposable local PostgreSQL is real persistence evidence, not provider connectivity proof. |
-| Published commit's GitHub Actions | **PASS** | Baseline `5fa19ba` passed. The first Phase 1A run exposed a Linux `scripts` import failure; `8484701` explicitly sets pytest's root Python path. Its backend/frontend jobs passed in [push CI](https://github.com/abanerjee23/UnLoop/actions/runs/37628510417) and [PR CI](https://github.com/abanerjee23/UnLoop/actions/runs/37628516842). |
+| Published commit's GitHub Actions | **PASS** | Baseline `5fa19ba` passed. The first Phase 1A run exposed a Linux `scripts` import failure; `8484701` explicitly sets pytest's root Python path. Its backend/frontend jobs passed in [push CI](https://github.com/abanerjee23/Scout/actions/runs/37628510417) and [PR CI](https://github.com/abanerjee23/Scout/actions/runs/37628516842). |
 
 ## Checks run
 
@@ -50,8 +50,8 @@ Starting baseline: `5fa19ba` (tested Phase 0 source and audit, established local
 |---|---|
 | `uv run --frozen ruff check backend scripts` | Pass |
 | `TEST_DATABASE_URL=… REQUIRE_POSTGRES_TESTS=true uv run pytest -q` | **69 passed**, including real PostgreSQL and actual API-process restart; no skips |
-| `uv run --frozen python -m unloop.fixture_check` | **24 labelled cases**, 12/12 split, zero model runs |
-| `uv run --frozen python -m unloop.worker --check` | Pass; still explicitly no queue |
+| `uv run --frozen python -m scout.fixture_check` | **24 labelled cases**, 12/12 split, zero model runs |
+| `uv run --frozen python -m scout.worker --check` | Pass; still explicitly no queue |
 | `npm run build --prefix frontend` | TypeScript/Vite pass, 35 modules |
 | `TEST_DATABASE_URL=… npm test --prefix frontend` | **7 passed**: two retained preview checks plus five real workspace checks |
 | Real HTTP health/readiness/create/reopen | Pass in API smoke/process/browser tests |
@@ -77,7 +77,7 @@ Fresh screenshots are generated and ignored at `artifacts/local/phase1a-desktop.
 
 ## Verified live provider evidence — 7 October 2026
 
-**VERIFIED** at exact commit `8a88ac5eb3c1c41954f7a93654576df18a163e05` on `codex/phase-1a`: [hosted push run 37652912234](https://github.com/abanerjee23/UnLoop/actions/runs/37652912234), [live job 112901079685](https://github.com/abanerjee23/UnLoop/actions/runs/37652912234/job/112901079685). At `2026-10-07T16:34:43.9015201Z` (17:34 Europe/London), the job emitted:
+**VERIFIED** at exact commit `8a88ac5eb3c1c41954f7a93654576df18a163e05` on `codex/phase-1a`: [hosted push run 37652912234](https://github.com/abanerjee23/Scout/actions/runs/37652912234), [live job 112901079685](https://github.com/abanerjee23/Scout/actions/runs/37652912234/job/112901079685). At `2026-10-07T16:34:43.9015201Z` (17:34 Europe/London), the job emitted:
 
 ```json
 {"status":"passed","mode":"live_supabase","project":"lchwjzunjqtakjdnzrze","tls":true,"migration":"0002_phase1a_hardening","http_restart_ownership_grade":true,"schema_cleanup":true}
@@ -106,8 +106,8 @@ Actual fresh Cloud evidence, using disposable database `unloop_hardening_test` a
 | `uv sync --frozen` | Pass |
 | `uv run --frozen ruff check backend scripts` | Pass |
 | `TEST_DATABASE_URL=… REQUIRE_POSTGRES_TESTS=true uv run --frozen pytest -q -ra` | **88 passed, zero skips**; one existing Starlette dependency deprecation warning |
-| `uv run --frozen python -m unloop.fixture_check` | **24 cases**, 12/12 split, zero model runs |
-| `uv run --frozen python -m unloop.worker --check` | Pass; queue still unimplemented |
+| `uv run --frozen python -m scout.fixture_check` | **24 cases**, 12/12 split, zero model runs |
+| `uv run --frozen python -m scout.worker --check` | Pass; queue still unimplemented |
 | `npm ci --prefix frontend` / `npm run build --prefix frontend` | Pass; 35 modules |
 | `TEST_DATABASE_URL=… REQUIRE_POSTGRES_TESTS=true npm test --prefix frontend` | **7 passed, zero skips**, including five real API/PostgreSQL workspace flows |
 | Migration regressions | Fresh upgrade, populated `0001` upgrade/backfill, downgrade/re-upgrade, Alembic metadata alignment, retained cookie/report reopen and atomic failure on missing employee all pass |

@@ -88,7 +88,7 @@ def api_process(database_url, port, *, schema=None):
             sys.executable,
             "-m",
             "uvicorn",
-            "unloop:create_app",
+            "scout:create_app",
             "--factory",
             "--host",
             "127.0.0.1",
@@ -102,7 +102,7 @@ def api_process(database_url, port, *, schema=None):
         env={
             "PATH": os.environ.get("PATH", ""),
             "DATABASE_URL": database_url,
-            "UNLOOP_TEST_SCHEMA": schema or "",
+            "SCOUT_TEST_SCHEMA": schema or "",
             "APP_ORIGIN": origin,
             "SESSION_COOKIE_SECURE": "false",
         },
@@ -206,7 +206,7 @@ def smoke_evidence(client, engine, report, headers, database_url, schema):
                 "evidence_duplicate_rows",
             )
     with diagnostic_phase("worker_recovery"):
-        from unloop.worker import claim_job
+        from scout.worker import claim_job
 
         crashed = claim_job(engine)
         require(crashed is not None, "worker_claim_failed")
@@ -218,12 +218,12 @@ def smoke_evidence(client, engine, report, headers, database_url, schema):
             )
         for _ in range(3):
             result = subprocess.run(
-                [sys.executable, "-m", "unloop.worker", "--once"],
+                [sys.executable, "-m", "scout.worker", "--once"],
                 cwd=ROOT,
                 env={
                     "PATH": os.environ.get("PATH", ""),
                     "DATABASE_URL": database_url,
-                    "UNLOOP_TEST_SCHEMA": schema,
+                    "SCOUT_TEST_SCHEMA": schema,
                 },
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

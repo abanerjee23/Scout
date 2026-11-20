@@ -13,22 +13,22 @@ from pydantic import Field
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from unloop.api import ApiProblem, Db, MutationOwner, Owner
-from unloop.contracts import StrictModel
-from unloop.evidence import own_report
-from unloop.expenses import own_expense
-from unloop.extraction import MODEL, REASONING_EFFORT, ExtractionFailure
-from unloop.models import DemoSession, Expense, MealPolicyVersion, PolicyQuestion
-from unloop.observability import observe
-from unloop.policy_index import (
+from scout.api import ApiProblem, Db, MutationOwner, Owner
+from scout.contracts import StrictModel
+from scout.evidence import own_report
+from scout.expenses import own_expense
+from scout.extraction import MODEL, REASONING_EFFORT, ExtractionFailure
+from scout.models import DemoSession, Expense, MealPolicyVersion, PolicyQuestion
+from scout.observability import observe
+from scout.policy_index import (
     GuidanceUnavailable,
     OpenAIEmbedder,
     extension_schema,
     index_complete,
     retrieve,
 )
-from unloop.policy_registry import store_policy
-from unloop.provider_budget import reserve
+from scout.policy_registry import store_policy
+from scout.provider_budget import reserve
 
 router = APIRouter(prefix="/api")
 PROMPT_VERSION = "policy-a3-1"

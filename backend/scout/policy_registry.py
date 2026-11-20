@@ -6,7 +6,7 @@ from importlib.resources import files
 
 from fastapi import APIRouter, Request
 
-from unloop.api import Owner
+from scout.api import Owner
 
 router = APIRouter(prefix="/api")
 CHECKLISTS = {
@@ -60,7 +60,7 @@ def registry(policy):
             "clauses": [],
             "message": "Policy awaits owner activation.",
         }
-    data = json.loads(files("unloop").joinpath("policy_clauses.json").read_text())
+    data = json.loads(files("scout").joinpath("policy_clauses.json").read_text())
     selected = [
         value
         for key, value in data.items()
@@ -104,7 +104,7 @@ def store_policy(db, policy):
 
     from sqlalchemy.dialects.postgresql import insert
 
-    from unloop.models import MealPolicyVersion
+    from scout.models import MealPolicyVersion
 
     source = registry(policy)
     db.execute(

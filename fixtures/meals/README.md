@@ -2,7 +2,7 @@
 
 24 labelled synthetic scenarios: 12 development and 12 held-out. Each label has a source transcript and line-level evidence. Expected claims use the agreed policy; any FX observation is explicitly synthetic. Labels are not extraction results.
 
-Run `uv run python -m unloop.fixture_check` to check source existence, evidence, split separation, and financial-label reconciliation. This checks fixture integrity, not AI quality. Expected pending outcomes are labels, not proof of implemented workflow gates.
+Run `uv run python -m scout.fixture_check` to check source existence, evidence, split separation, and financial-label reconciliation. This checks fixture integrity, not AI quality. Expected pending outcomes are labels, not proof of implemented workflow gates.
 
 Use `uv run python scripts/render_receipts.py` to render development transcripts to PNG in ignored `artifacts/local/receipts`. Use `--split all` when preparing a held-out run. These uniform images are bootstrap inputs only. Unreadable/missing-text cases are semantic placeholders; actual blur, varied layouts, scans, currencies and receipt imagery remain necessary before claiming vision robustness. PDF/multiple-page structural validation exists, but live extraction quality on those inputs remains unmeasured.
 

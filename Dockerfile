@@ -15,7 +15,7 @@ COPY backend/ ./backend/
 RUN uv sync --frozen --no-dev
 COPY alembic.ini ./
 COPY --from=frontend /build/dist ./frontend/dist
-ENV UNLOOP_STATIC_DIR=/app/frontend/dist
+ENV SCOUT_STATIC_DIR=/app/frontend/dist
 RUN chmod -R a+rX /app
 USER 65532:65532
-CMD ["/app/.venv/bin/python", "-m", "unloop.deploy", "web"]
+CMD ["/app/.venv/bin/python", "-m", "scout.deploy", "web"]

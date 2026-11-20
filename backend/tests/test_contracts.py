@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 from pydantic import ValidationError
-from unloop.contracts import ExtractionResult, validate_context
+from scout.contracts import ExtractionResult, validate_context
 
 
 def supported(value):
