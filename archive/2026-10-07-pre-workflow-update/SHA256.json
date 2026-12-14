@@ -1,12 +1,12 @@
 {
-  "README.md": "256d1c10f636b768cb15760b5f22f125868f731859f4148e92ad82eb325b459c",
-  "BUILD_PLAN.md": "4aff9f28d85c7c3dccedfbbfbdac711ff96aefe4a20911984edf44cd866c643d",
-  "Unloop_Vision.md": "827a2351dba07862c8d2124971b9ff6c2c65492a0e29ac3f1954d515dcfe6a9a",
-  "Architecture.md": "e60475c4511a8108a77986ac6ac27884c608e2b7ffad7030b2ac61ebcdc538eb",
-  "Receipt_Extraction_Agent.md": "9c23c4f5a32dc4d4c4077ec76b2696b24e4d812d0e4fdb2b5bfabb235291f8f8",
-  "Synthetic_T&E_Policy.md": "4d4af52534d724cf4760b3029b0866fc4d91849f1ebb43b8264e36f9b842c886",
-  "PRODUCT_ITERATION_LOG.md": "20b326166b3191bd128ee26ac05592d50214a973ed119f5fc7d3038aca4e7a69",
-  "artifacts/ITER-001_VALIDATION.md": "8313b7c6beec27041decdd41774d7014f55ddf10ec17a1d362b88d3c062575de",
+  "README.md": "3ed296925f6c1b51725c6c64753fc8d6fe867ce9e4ddf96d6b8b9ff601dedbeb",
+  "BUILD_PLAN.md": "79dd04b48d7247e063870b326155f14e4c818a7c3d96073f3644528f45e0839f",
+  "Scout_Vision.md": "c3226d1cebc816733c0c750c2d1047f6426fbfa0676d549bc8a34a81e80732b4",
+  "Architecture.md": "45e54537cb4f8b9a64a96915db23411c0186e0c59c3f18e0b077ab46b814c158",
+  "Receipt_Extraction_Agent.md": "065e080a94d8849edad47f2e38256c134a579f2a0bd4d9a73357b2986be963a4",
+  "Synthetic_T&E_Policy.md": "0e46ba23b55072973dece0ca788bc3e43e7b1678f4c67913d9cb5e41ac3b0cd7",
+  "PRODUCT_ITERATION_LOG.md": "9fe512aabbfb20243340b669aa375190a8d171aabd39696766d96a1e3c7228a9",
+  "artifacts/ITER-001_VALIDATION.md": "6c1980c668e57ed30d58a8ec963229cff271264ff1907ed1395e73487cb1a6dc",
   "assets/unloop-architecture.svg": "956b1052e78a4b0f1e74f7727fe9a8e7faf91b2d32c6177fdab379393c5f3b72",
   "assets/unloop-architecture.png": "79bd0f96e8b1b44eafa37940667ab5c374baf88a7f50f0e5c0cca9e2775af330"
 }

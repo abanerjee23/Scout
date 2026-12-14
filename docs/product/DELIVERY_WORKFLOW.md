@@ -3,7 +3,7 @@
 Updated: 9 October 2026
 Repository: [abanerjee23/Scout](https://github.com/abanerjee23/Scout)
 
-Abhinav authorized phased development and GitHub publication on 7 October. This is the full-version repository; the separate hackathon app uses abanerjee23/Un-Loop and remains independent. The root [build plan](../../BUILD_PLAN.md) preserves the original scope and acceptance gates; the [current ledger/backlog](BUILD_STATUS.md) records subsequent decisions. Development runs locally, with one active chat and one pending item at a time.
+Abhinav authorized phased development and GitHub publication on 7 October. This is the full-version repository; the separate hackathon app uses abanerjee23/Un-Loop and remains independent. The [build plan](BUILD_PLAN.md) preserves the original scope and acceptance gates; the [current ledger/backlog](BUILD_STATUS.md) records subsequent decisions. Development runs locally, with one active chat and one pending item at a time.
 
 ## One delivery cycle
 

@@ -3,7 +3,7 @@
 Date: 29 September 2026
 Scope: runnable scaffold, extraction output contract, labelled Meal fixtures and synthetic UI preview.
 
-Historical evidence, moved on 7 October 2026. Results remain observations from 29 September, not fresh checks. Original auth/profile assumptions are superseded by the current [architecture](../../Architecture.md); nothing in this record proves the revised Gmail/persona/partial-approval workflow. Links below use current locations.
+Historical evidence, moved on 7 October 2026. Results remain observations from 29 September, not fresh checks. Original auth/profile assumptions are superseded by the current [architecture](../architecture/Architecture.md); nothing in this record proves the revised Gmail/persona/partial-approval workflow. Links below use current locations.
 
 ## Results
 

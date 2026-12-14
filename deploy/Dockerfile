@@ -10,10 +10,9 @@ FROM ghcr.io/astral-sh/uv:0.11.7 AS uv
 FROM python:3.12-slim-bookworm AS runtime
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
-COPY pyproject.toml uv.lock ./
 COPY backend/ ./backend/
+ENV UV_PROJECT=/app/backend UV_PROJECT_ENVIRONMENT=/app/.venv
 RUN uv sync --frozen --no-dev
-COPY alembic.ini ./
 COPY --from=frontend /build/dist ./frontend/dist
 ENV SCOUT_STATIC_DIR=/app/frontend/dist
 RUN chmod -R a+rX /app

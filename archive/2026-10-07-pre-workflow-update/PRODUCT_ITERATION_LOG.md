@@ -1,4 +1,4 @@
-# Unloop — Product Iteration Log
+# Scout — Product Iteration Log
 
 **Build → Validate → Improve → Repeat**
 
@@ -8,7 +8,7 @@ Status: ITER-001 closed; Phase 0 validated and Phase 1 next
 
 ## Purpose
 
-Capture how Unloop improves through evidence: what we expected, what we built, what happened, what we learned and what we changed. This is the ongoing record of product judgment for the project and its portfolio story.
+Capture how Scout improves through evidence: what we expected, what we built, what happened, what we learned and what we changed. This is the ongoing record of product judgment for the project and its portfolio story.
 
 [BUILD_PLAN.md](BUILD_PLAN.md) defines delivery phases and acceptance targets. This log records the iterations within them. A phase may need several cycles, and an iteration may revisit an earlier phase when new evidence exposes a problem.
 

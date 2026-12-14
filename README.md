@@ -47,7 +47,7 @@ flowchart TD
     APP -. "Quality, latency and cost signals" .-> OBS["Evaluation and observability<br/>Arize AX"]
 ```
 
-The application validates AI suggestions and retains evidence and review history. Policy answers retrieve approved sources through pgvector; Arize AX supports evaluation and monitoring. See the [architecture guide](Architecture.md) for system details.
+The application validates AI suggestions and retains evidence and review history. Policy answers retrieve approved sources through pgvector; Arize AX supports evaluation and monitoring. See the [architecture guide](docs/architecture/Architecture.md) for system details.
 
 ## Evaluation approach
 
@@ -65,7 +65,7 @@ Development and held-out examples are kept separate. Database and browser tests 
 
 ## Try it locally
 
-Follow the [local setup and validation guide](docs/product/LOCAL_DEVELOPMENT.md) for dependencies, configuration, database migrations and service commands. Report creation and manual receipt validation work without model credentials. Use synthetic receipts; the Employee/Manager switch lets you explore both journeys within one demo session.
+From a fresh clone, run `scripts/setup-git.sh` before creating the root `.env`. Follow the [local setup and validation guide](docs/product/LOCAL_DEVELOPMENT.md) for dependencies, configuration, database migrations and service commands. Report creation and manual receipt validation work without model credentials. Use synthetic receipts; the Employee/Manager switch lets you explore both journeys within one demo session.
 
 Once running, try:
 
@@ -75,10 +75,12 @@ Confirm the report details, upload a sample receipt and inspect its evidence. Ex
 
 ## Explore the project
 
+The API, worker and migrations live in `backend/`, the React app in `frontend/`, and the container build and local database configuration in `deploy/`. Shared configuration examples live in `config/`.
+
 | Read next | What you will find |
 | --- | --- |
-| [Product vision](Scout_Vision.md) | Users, scope, journeys and product boundaries |
+| [Product vision](docs/product/Scout_Vision.md) | Users, scope, journeys and product boundaries |
 | [Product case study](docs/product/PORTFOLIO_CASE_STUDY.md) | Product decisions, tradeoffs and evidence from iteration |
 | [Iteration log](docs/product/PRODUCT_ITERATION_LOG.md) | Hypotheses, results and decisions |
-| [Architecture](Architecture.md) | System design and trust boundaries |
+| [Architecture](docs/architecture/Architecture.md) | System design and trust boundaries |
 | [Supporting documentation](docs/README.md) | Policy, integrations, setup and validation records |

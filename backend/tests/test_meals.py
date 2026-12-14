@@ -848,7 +848,7 @@ def test_migration_populated_upgrade_downgrade_reupgrade_and_immutable_policy(po
 
     with isolated_database(postgres[0]) as (_, engine):
         with engine.begin() as db:
-            config = Config("alembic.ini")
+            config = Config("backend/alembic.ini")
             config.attributes["connection"] = db
             command.check(config)
             command.downgrade(config, "0004_phase1c_gmail")

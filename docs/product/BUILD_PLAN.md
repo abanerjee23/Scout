@@ -12,9 +12,9 @@ First meaningful milestone:
 
 Phases 1–2 deliver this. Air, Ground Transport, policy Q&A, explicit submission, manager partial approval, optional Teams context and the approved-data API remain in the fuller scope. The Employee/Manager toggle replaces app login/logout. Report creation no longer requests manager details. Correction learning is excluded. The manager directly controls partial release after submission; an employee-led linked-report split is not required for that action.
 
-Sources of truth: [vision](Scout_Vision.md), [architecture](Architecture.md), [synthetic policy](docs/policy/Synthetic_T&E_Policy.md), [A1 contract](docs/agents/Receipt_Extraction_Agent.md), [Gmail design](docs/integrations/GMAIL.md) and [iteration log](docs/product/PRODUCT_ITERATION_LOG.md). Previous documents/diagrams are historical snapshots in [archive](archive/README.md). The separate hackathon source plan remains reference-only and unchanged.
+Sources of truth: [vision](Scout_Vision.md), [architecture](../architecture/Architecture.md), [synthetic policy](../policy/Synthetic_T&E_Policy.md), [A1 contract](../agents/Receipt_Extraction_Agent.md), [Gmail design](../integrations/GMAIL.md) and [iteration log](PRODUCT_ITERATION_LOG.md). Previous documents/diagrams are historical snapshots in [archive](../../archive/README.md). The separate hackathon source plan remains reference-only and unchanged.
 
-Use **Build → Test → Commit → Push → Check CI → Repeat** for delivery to [abanerjee23/Scout](https://github.com/abanerjee23/Scout). GitHub publication is the requested shipping step; Railway deployment is tracked separately. The [delivery workflow](docs/product/DELIVERY_WORKFLOW.md) defines smaller Phase 1 increments and the publication gates.
+Use **Build → Test → Commit → Push → Check CI → Repeat** for delivery to [abanerjee23/Scout](https://github.com/abanerjee23/Scout). GitHub publication is the requested shipping step; Railway deployment is tracked separately. The [delivery workflow](DELIVERY_WORKFLOW.md) defines smaller Phase 1 increments and the publication gates.
 
 Within each increment use **Build → Validate → Improve → Repeat**. Record the hypothesis before each deliberate increment, its results and the decision afterwards. Do not claim provider integration from mocked calls or quality from fixture validation. Estimate later phases from actual early-phase effort rather than inventing calendar dates.
 
@@ -36,7 +36,7 @@ Deploy an early useful slice on Railway when it helps feedback; Phase 6 is the c
 
 The React/TypeScript/Vite frontend and Flask scaffold, health endpoint, worker entry point, A1 Meal output schema and 24 labelled synthetic Meal cases are present. The historical validation recorded 17 backend tests and two browser tests. Twelve cases are development and twelve held-out; no model ran.
 
-[ITER-001 evidence](docs/validation/ITER-001_VALIDATION.md) describes actual checks and limitations. Static preview amounts are expected outcomes, not extracted records. Reuse this foundation. Preserve held-out separation and add realistic image/PDF diversity before measuring extraction.
+[ITER-001 evidence](../validation/ITER-001_VALIDATION.md) describes actual checks and limitations. Static preview amounts are expected outcomes, not extracted records. Reuse this foundation. Preserve held-out separation and add realistic image/PDF diversity before measuring extraction.
 
 The earlier Phase 0 service checklist referenced Supabase Auth. That is historical; the revised build uses server-owned demo sessions and Supabase PostgreSQL. Existing GCP setup belongs to the separate hackathon project context; its Python/Railway integration remains to be demonstrated here.
 
@@ -138,15 +138,15 @@ Development and held-out fixtures remain separate. If a held-out failure is used
 
 | Phase | Status | Evidence/next action |
 |---|---|---|
-| 0 | Complete | [Historical validation](docs/validation/ITER-001_VALIDATION.md): scaffold, schema and labelled cases only |
+| 0 | Complete | [Historical validation](../validation/ITER-001_VALIDATION.md): scaffold, schema and labelled cases only |
 | 1 | Not started | Build sessions, confirmed report creation and shared evidence intake |
 | 2–6 | Not started | Deliver and validate in sequence above |
 
-[ITER-002](docs/product/PRODUCT_ITERATION_LOG.md#iter-002--workflow-reconciliation-and-document-organization) records this documentation reconciliation. It does not count as Phase 1 completion. User-confirmed GCP setup and hackathon code are references; no live service has been newly tested in this full-version repository by updating docs.
+[ITER-002](PRODUCT_ITERATION_LOG.md#iter-002--workflow-reconciliation-and-document-organization) records this documentation reconciliation. It does not count as Phase 1 completion. User-confirmed GCP setup and hackathon code are references; no live service has been newly tested in this full-version repository by updating docs.
 
 Resolve exact model IDs, limits, schema details and budgets during Phases 1–2; policy effective date/rounding before authoritative assessment; Ground Transport rules/cabin mappings in Phase 3; source applicability in Phases 3–4; precise held/returned labels and release DTO in Phases 5–6. These do not reopen agreed persona, Gmail/upload, clarification or manager-control decisions.
 
-Out of scope: correction learning/training, accommodation, continuous mailbox monitoring, universal supplier/card intake, price intelligence, external notifications, Teams reading/automatic sending, actual specialist adjudication, manager policy overrides, real payment/ERP posting and production multi-user authorization. Future public Gmail access needs ownership and Google readiness work described in [Gmail design](docs/integrations/GMAIL.md).
+Out of scope: correction learning/training, accommodation, continuous mailbox monitoring, universal supplier/card intake, price intelligence, external notifications, Teams reading/automatic sending, actual specialist adjudication, manager policy overrides, real payment/ERP posting and production multi-user authorization. Future public Gmail access needs ownership and Google readiness work described in [Gmail design](../integrations/GMAIL.md).
 
 
 ## 10. Authorized delivery cadence

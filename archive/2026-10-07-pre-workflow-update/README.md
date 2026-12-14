@@ -1,4 +1,6 @@
-# Unloop
+# Scout
+
+Historical Phase 0 design. The commands below refer to the package names used at that checkpoint. See the [current setup guide](../../docs/product/LOCAL_DEVELOPMENT.md) for today’s checkout.
 
 AI-assisted expense preparation, policy guidance and line-specific clarification.
 
@@ -27,7 +29,7 @@ npm run dev --prefix frontend
 
 Open http://127.0.0.1:5173. Vite proxies `/api` to Flask on port 5001. Both servers bind to localhost. These are development servers, not production deployment commands. Stop each with Ctrl+C.
 
-No credentials are needed for this preview. Future service variables are listed in [.env.example](.env.example); do not commit real secrets. The scaffold does not automatically load an .env file.
+No credentials are needed for this preview. Future service variables are listed in `.env.example`; do not commit real secrets. The scaffold does not automatically load an .env file.
 
 ## Validate
 
@@ -44,7 +46,7 @@ npm test
 
 Browser tests check expected-amount presentation, scenario selection, evidence visibility, API failure copy and mobile overflow. They stub the health response; separately check the real endpoint with `curl http://127.0.0.1:5001/api/health`.
 
-The fixture command checks 24 source/label scenarios (12 development, 12 held-out). Passing it proves fixture integrity and expected-value reconciliation, **not model quality**. No model has run. See [fixture guidance](fixtures/meals/README.md) before using the held-out set.
+The fixture command checks 24 source/label scenarios (12 development, 12 held-out). Passing it proves fixture integrity and expected-value reconciliation, **not model quality**. No model has run. See fixture guidance (`fixtures/meals/README.md`) before using the held-out set.
 
 Render synthetic development receipt images from their transcripts:
 
@@ -88,6 +90,6 @@ Configure external accounts through their secure setup flows; don't paste creden
 
 ## Product and implementation records
 
-[Build plan](BUILD_PLAN.md) · [Iteration log](PRODUCT_ITERATION_LOG.md) · [Vision](Unloop_Vision.md) · [Architecture](Architecture.md) · [Policy](Synthetic_T&E_Policy.md) · [Receipt agent contract](Receipt_Extraction_Agent.md)
+[Build plan](BUILD_PLAN.md) · [Iteration log](PRODUCT_ITERATION_LOG.md) · [Vision](Scout_Vision.md) · [Architecture](Architecture.md) · [Policy](Synthetic_T&E_Policy.md) · [Receipt agent contract](Receipt_Extraction_Agent.md)
 
 Scaffold references checked during implementation: [Flask application factories](https://flask.palletsprojects.com/en/stable/patterns/appfactories/), [Flask testing](https://flask.palletsprojects.com/en/stable/testing/) and [Vite setup](https://vite.dev/guide/).

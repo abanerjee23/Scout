@@ -4,11 +4,11 @@
 
 Updated: 8 October 2026. Owner: Abhinav.
 
-Status: Local expense preparation, policy guidance, submission, partial approvals and approved-data API are implemented and tested. Reviewed synthetic policy is active locally; Arize AX integration is implemented. Actual model/Arize/Gmail/Railway quality and hosted acceptance remain pending. See [current ledger](docs/product/BUILD_STATUS.md).
+Status: Local expense preparation, policy guidance, submission, partial approvals and approved-data API are implemented and tested. Reviewed synthetic policy is active locally; Arize AX integration is implemented. Actual model/Arize/Gmail/Railway quality and hosted acceptance remain pending. See [current ledger](../product/BUILD_STATUS.md).
 
-[Vision](Scout_Vision.md) governs product behaviour; [build plan](BUILD_PLAN.md) governs sequencing. This revision replaces Supabase employee/manager login, manual-only intake and required employee-led post-submission splitting. Previous designs and rendered diagrams are in [archive](archive/README.md). The map below reflects current responsibilities, not completed integrations.
+[Vision](../product/Scout_Vision.md) governs product behaviour; [build plan](../product/BUILD_PLAN.md) governs sequencing. This revision replaces Supabase employee/manager login, manual-only intake and required employee-led post-submission splitting. Previous designs and rendered diagrams are in [archive](../../archive/README.md). The map below reflects current responsibilities, not completed integrations.
 
-The user explicitly selected FastAPI/Python during Phase 1A, superseding the Flask framework references in the preserved build plan. [Phase 1A evidence](docs/validation/PHASE_1A_VALIDATION.md) records actual implementation, tests and external gates. Scout header intake is deterministic; no model is used in 1A.
+The user explicitly selected FastAPI/Python during Phase 1A, superseding the Flask framework references in the preserved build plan. [Phase 1A evidence](../validation/PHASE_1A_VALIDATION.md) records actual implementation, tests and external gates. Scout header intake is deterministic; no model is used in 1A.
 
 ## 1. System shape
 
@@ -56,7 +56,7 @@ Code validates every model result and owns writes, arithmetic, eligibility and a
 | Hosting | Railway web service serving built React/FastAPI and a separate worker |
 | Libraries | Pydantic validation, SQLAlchemy/Alembic migrations and pytest; add dependencies when integrations use them |
 
-On 8 October 2026 Abhinav selected Arize AI for evaluations and observability, superseding Galileo. The local integration uses Arize AX; account credentials and live ingestion are separate acceptance steps. Preserve one diagnostic pipeline per operation and the existing frozen release gates. [Integration](docs/integrations/ARIZE.md).
+On 8 October 2026 Abhinav selected Arize AI for evaluations and observability, superseding Galileo. The local integration uses Arize AX; account credentials and live ingestion are separate acceptance steps. Preserve one diagnostic pipeline per operation and the existing frozen release gates. [Integration](../integrations/ARIZE.md).
 
 ## 3. Demo ownership and authority
 
@@ -91,7 +91,7 @@ Report intake proposes only name, date range/year and purpose, validates formats
 | A3 Policy Answer | Bounded question/context and authorized policy retrieval → answer, sources, clarification or inability to answer | Change compliance, edit/submit/approve, arbitrary web browsing |
 | A4 Clarification Drafting | Recorded issue/question and permitted context → targeted question or user-reviewed Teams opening | Send/read chat, invent agreement, resolve a question or mutate workflow |
 
-Specialists do not call one another freely. Code decides which runs; not every action invokes all four. Missing-field templates provide fallback wording. [A1 contract](docs/agents/Receipt_Extraction_Agent.md) pins fact/evidence validation and human precedence.
+Specialists do not call one another freely. Code decides which runs; not every action invokes all four. Missing-field templates provide fallback wording. [A1 contract](../agents/Receipt_Extraction_Agent.md) pins fact/evidence validation and human precedence.
 
 ## 5. Intake and receipt-to-claim flow
 
@@ -107,7 +107,7 @@ Candidate starting upload limits are 10 MiB/document, ten pages and ten files/ba
 
 ## 6. Gmail integration boundary
 
-Reuse one Google Cloud application, with a configured demo mailbox **aban.hackathon@gmail.com**. Implement authorization-code exchange server-side, exact allowed callbacks, session-bound single-use state and encrypted access/refresh tokens. Successful consent creates a connection; the user separately authorizes each bounded report scan. [Detailed Gmail design](docs/integrations/GMAIL.md) covers search, provenance, partial failures and public onboarding.
+Reuse one Google Cloud application, with a configured demo mailbox **aban.hackathon@gmail.com**. Implement authorization-code exchange server-side, exact allowed callbacks, session-bound single-use state and encrypted access/refresh tokens. Successful consent creates a connection; the user separately authorizes each bounded report scan. [Detailed Gmail design](../integrations/GMAIL.md) covers search, provenance, partial failures and public onboarding.
 
 The adapter searches candidate messages/attachments within the disclosed window, retains mailbox/message/attachment metadata and passes validated bytes to the shared evidence pipeline. No mailbox-wide content is supplied to a specialist. No continuous monitoring, mail sending or editing is included. Imported records retain document source as Gmail; uploaded records retain upload provenance, and both are equally valid inputs to submission.
 
@@ -183,8 +183,8 @@ Export stable reportId, expenseId, approvalReleaseId, approved revision, merchan
 
 Trace extraction, policy answers and embeddings with validated version/outcome/timing/token metadata and supplied cost estimates. Arize AX provides the runtime telemetry and synthetic experiment backend; deterministic financial records and release scorers retain their existing authority. Keep model-quality evidence distinct from engineering checks and avoid duplicate tracing pipelines.
 
-Use labelled development/held-out examples, critical hallucination/injection cases, policy-source tests, session isolation, stale job and partial approval concurrency checks. Compare RAG against full-policy context and stronger models only on diagnosed errors. [Build gates](BUILD_PLAN.md#8-evaluation-and-release-gates) set proposed thresholds; none is an achieved production claim.
+Use labelled development/held-out examples, critical hallucination/injection cases, policy-source tests, session isolation, stale job and partial approval concurrency checks. Compare RAG against full-policy context and stronger models only on diagnosed errors. [Build gates](../product/BUILD_PLAN.md#8-evaluation-and-release-gates) set proposed thresholds; none is an achieved production claim.
 
-Preserve correction history to respect human precedence and inspect revisions. Correction-derived memory, fine-tuning, training and automatic correction-to-eval collection remain excluded. Synthetic regression/evaluation work and the engineering [iteration log](docs/product/PRODUCT_ITERATION_LOG.md) still measure improvements.
+Preserve correction history to respect human precedence and inspect revisions. Correction-derived memory, fine-tuning, training and automatic correction-to-eval collection remain excluded. Synthetic regression/evaluation work and the engineering [iteration log](../product/PRODUCT_ITERATION_LOG.md) still measure improvements.
 
-Remaining work follows the [live backlog](docs/product/BUILD_STATUS.md#live-pending-backlog): private provider setup and budget approval, actual model/evaluation/FX/Arize proof, hosted deployment/Gmail/approval checks and measured product results. Policy review/local activation, the GPT-6.1 Sol migration/cost controls, source-version binding and the immutable release schema are implemented. Persistent production identity and automated retention/deletion remain outside the demonstrated demo. Integration sign-off requires real Gmail bytes on Railway, real extraction and both FX adapters, contextual sources, line resubmission/partial approval, approved API and tested session isolation. A configured secret or mocked successful call is not that evidence. See [README](README.md) for what currently runs.
+Remaining work follows the [live backlog](../product/BUILD_STATUS.md#live-pending-backlog): private provider setup and budget approval, actual model/evaluation/FX/Arize proof, hosted deployment/Gmail/approval checks and measured product results. Policy review/local activation, the GPT-6.1 Sol migration/cost controls, source-version binding and the immutable release schema are implemented. Persistent production identity and automated retention/deletion remain outside the demonstrated demo. Integration sign-off requires real Gmail bytes on Railway, real extraction and both FX adapters, contextual sources, line resubmission/partial approval, approved API and tested session isolation. A configured secret or mocked successful call is not that evidence. See [README](../../README.md) for what currently runs.

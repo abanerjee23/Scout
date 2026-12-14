@@ -33,7 +33,7 @@ Evaluation packets carry their score summary and explicitly state that supplied 
 Prepare a private local packet from a synthetic result file:
 
 ```sh
-uv run --frozen --env-file .env python -m scripts.arize_eval \
+uv run --project backend --frozen --env-file .env python -m scripts.arize_eval \
   --suite policy --results artifacts/local/policy-results.json \
   --output artifacts/local/arize-policy-preview.json
 ```
@@ -41,7 +41,7 @@ uv run --frozen --env-file .env python -m scripts.arize_eval \
 Explicitly upload that comparison after private credentials and the destination are configured:
 
 ```sh
-uv run --frozen --env-file .env python -m scripts.arize_eval \
+uv run --project backend --frozen --env-file .env python -m scripts.arize_eval \
   --suite policy --results artifacts/local/policy-results.json \
   --upload --name scout-policy-development-unique-run
 ```

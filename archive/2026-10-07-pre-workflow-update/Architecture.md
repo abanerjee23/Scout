@@ -1,4 +1,4 @@
-# Unloop — Architecture
+# Scout — Architecture
 
 **Prepare expenses. Understand policy. Resolve blockers.**
 
@@ -6,7 +6,7 @@ Updated: 29 September 2026
 Owner: Abhinav  
 Status: high-level architecture baseline v1.0 agreed and closed; Phase 0 local scaffold implemented. Authentication, persistence, agents and hosted infrastructure are not yet implemented.
 
-[Product vision](Unloop_Vision.md) defines what Unloop does. [Synthetic_T&E_Policy.md](Synthetic_T&E_Policy.md) is the draft governing source for policy retrieval and assessment; Air and Meals are defined, while Ground Transport rules remain pending. This document records the agreed high-level architecture for delivering them. [BUILD_PLAN.md](BUILD_PLAN.md) defines the phased implementation sequence. **Agreed** means selected in our discussion; **proposed** identifies remaining implementation defaults or detailed behaviour to validate. Closing the architecture baseline does not mean implementation, integration testing or production readiness is complete. Section 15 separates that remaining work from architecture decisions.
+[Product vision](Scout_Vision.md) defines what Scout does. [Synthetic_T&E_Policy.md](Synthetic_T&E_Policy.md) is the draft governing source for policy retrieval and assessment; Air and Meals are defined, while Ground Transport rules remain pending. This document records the agreed high-level architecture for delivering them. [BUILD_PLAN.md](BUILD_PLAN.md) defines the phased implementation sequence. **Agreed** means selected in our discussion; **proposed** identifies remaining implementation defaults or detailed behaviour to validate. Closing the architecture baseline does not mean implementation, integration testing or production readiness is complete. Section 15 separates that remaining work from architecture decisions.
 
 ## 1. The architecture in one minute
 
@@ -26,7 +26,7 @@ The Policy Assessment Agent checks expense facts against the same approved polic
 
 ## 2. Visual system map
 
-![Unloop architecture: a React interface connects to the Flask application, which controls four specialist agents through a background worker. PostgreSQL stores records, receipt files, jobs and the pgvector policy index. External services provide authentication, models, FX, private Teams chat and diagnostic evaluation.](assets/unloop-architecture.png)
+![Scout architecture: a React interface connects to the Flask application, which controls four specialist agents through a background worker. PostgreSQL stores records, receipt files, jobs and the pgvector policy index. External services provide authentication, models, FX, private Teams chat and diagnostic evaluation.](assets/unloop-architecture.png)
 
 [Open the scalable diagram](assets/unloop-architecture.svg)
 
@@ -133,8 +133,8 @@ RAG is not used as an exhaustive checklist: a top-k search can omit an important
 
 1. Only explicit employee submission puts a report into the manager's approval inbox. A typed manager email is a routing value, not proof of identity or authority.
 2. Manager records a question against an expense. The workflow service saves it and an employee inbox item atomically. It does not reject the whole report merely to ask a question.
-3. If either person selects **Discuss in Teams**, A4 drafts context from Unloop records. The user reviews it; code creates the Teams launch link with the other participant's validated Teams identity. The user sends the message.
-4. Unloop never reads the conversation or assumes a message was sent. A human records the outcome in Unloop, and the manager explicitly resolves the question. Recheck material corrections and require employee reconfirmation.
+3. If either person selects **Discuss in Teams**, A4 drafts context from Scout records. The user reviews it; code creates the Teams launch link with the other participant's validated Teams identity. The user sends the message.
+4. Scout never reads the conversation or assumes a message was sent. A human records the outcome in Scout, and the manager explicitly resolves the question. Recheck material corrections and require employee reconfirmation.
 5. If the employee chooses **Submit undisputed lines**, show a split preview. In one transaction, move the disputed expense(s) to `UNL-1042-1`, retain their identities/evidence/questions, recalculate totals and submit the eligible original for explicit manager approval. Waiting creates no follow-up.
 6. The nine-line original closes only after the manager approves that exact version. The open follow-up stays outside the approved-data API until separately resolved, rechecked, submitted and approved. Closed originals never change because a follow-up changes.
 
@@ -232,14 +232,14 @@ Proposed starting limits, to calibrate with tests: 10 MiB per receipt, 20 pages 
 | Retrieval or embedding service unavailable | Say policy guidance is unavailable and offer retry; never interpret service failure as policy permission. |
 | Model/FX timeout or rate limit | Bounded retry/backoff; keep processing state visible and reuse valid saved results. No automatic stronger-model fallback. |
 | Galileo unavailable | Continue the business operation; retain minimal local operational metadata and surface a monitoring failure. Do not lose the authoritative business event. |
-| Teams unavailable | Preserve the question, offer copyable opening context and require explicit resolution in Unloop. |
+| Teams unavailable | Preserve the question, offer copyable opening context and require explicit resolution in Scout. |
 
 Load report fields without receipt bytes; fetch the selected file only when needed. Do not rerun extraction, FX or Q&A merely because a report is reopened. Measure report-opening, receipt-opening, upload-to-draft and policy-answer latency separately; one database does not itself guarantee fast UX.
 
 ## 11. Security and external-data boundaries
 
 - **Authentication, profile and authorisation:** agreed Supabase Auth establishes identity. Flask verifies the token, loads the server-controlled employee profile by authenticated user ID and enforces report/source permissions on every endpoint, including file downloads, jobs and conversation history. A verified email can support controlled profile provisioning, but email does not prove grade; employee grade is seeded for the POC and cannot be self-edited. Manager email must resolve to the fixed authenticated participant; it is not an access token. No public demo-role or grade toggle substitutes for authorisation. [Supabase Auth](https://supabase.com/docs/guides/auth)
-- **Minimum data:** send only required receipt pages/facts and authorised policy passages to OpenAI. A single local database does not mean data never leaves Unloop: model/embedding processing and selected Galileo diagnostics are external transfers. Start with synthetic evidence and verify retention/region settings before real employee data.
+- **Minimum data:** send only required receipt pages/facts and authorised policy passages to OpenAI. A single local database does not mean data never leaves Scout: model/embedding processing and selected Galileo diagnostics are external transfers. Start with synthetic evidence and verify retention/region settings before real employee data.
 - **Untrusted input:** uploaded files, policy text and user questions cannot grant permissions, change the recipient, override checks or request arbitrary network access. Validate file signatures, size/pages and rendered text; do not execute attachments. Escape model output in the UI and allow only registered source links.
 - **Secrets:** keep OpenAI, Galileo, database and identity-service secrets on the server. Use least-privilege database access, TLS and separate development/demo credentials. Never ship privileged Supabase keys to React.
 - **Privacy:** neither agents nor adapters have Teams-read or corporate-email permissions. Do not put receipt contents or credentials into Teams-link query strings; keep the user-reviewed opening context minimal and link back to an authenticated expense view.
@@ -311,4 +311,4 @@ Closure is not a claim that the system has been built or validated. These are th
 
 Then build in thin slices: (1) authenticated report/receipt storage with one real extraction run; (2) validated FX and policy assessment; (3) in-context policy retrieval/Q&A; (4) clarification, split and explicit manager approval; (5) approved-data API and end-to-end failure tests. Instrument and evaluate from the first AI slice rather than adding observability at the end.
 
-No price intelligence, mailbox monitoring, automated Teams sending/reading, real specialist adjudication, payment processing or ERP posting is introduced by this architecture. The two-persona product boundary and starting categories—Air, Meals and Ground Transport—are defined by [Unloop_Vision.md](Unloop_Vision.md).
+No price intelligence, mailbox monitoring, automated Teams sending/reading, real specialist adjudication, payment processing or ERP posting is introduced by this architecture. The two-persona product boundary and starting categories—Air, Meals and Ground Transport—are defined by [Scout_Vision.md](Scout_Vision.md).

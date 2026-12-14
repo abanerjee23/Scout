@@ -78,7 +78,7 @@ def test_report_profile_enforces_employee_and_owner(client, app_config, postgres
 
 
 def migration_config(connection):
-    config = Config(str(ROOT / "alembic.ini"))
+    config = Config(str(ROOT / "backend" / "alembic.ini"))
     config.attributes["connection"] = connection
     return config
 

@@ -335,7 +335,7 @@ def test_actual_migration_is_repeatable_and_matches_models(postgres):
         "inbox_events",
         "voice_usage",
     }
-    config = Config(str(ROOT / "alembic.ini"))
+    config = Config(str(ROOT / "backend" / "alembic.ini"))
     with engine.begin() as connection:
         config.attributes["connection"] = connection
         command.check(config)

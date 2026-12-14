@@ -12,7 +12,7 @@ Status: local expense/review workflow and Arize integration implemented; current
 
 Capture how Scout improves through evidence: what we expected, what we built, what happened, what we learned and what we changed. This is the ongoing record of product judgment for the project and its portfolio story.
 
-[BUILD_PLAN.md](../../BUILD_PLAN.md) defines delivery phases and acceptance targets. This log records the iterations within them. A phase may need several cycles, and an iteration may revisit an earlier phase when new evidence exposes a problem.
+[BUILD_PLAN.md](BUILD_PLAN.md) defines delivery phases and acceptance targets. This log records the iterations within them. A phase may need several cycles, and an iteration may revisit an earlier phase when new evidence exposes a problem.
 
 ## How we use the loop
 
@@ -126,7 +126,7 @@ Phase 0 should establish the runnable scaffold and labelled Meal cases. Validate
 
 **Revisit trigger:** failures in real receipt layouts, user confusion between original/claim values, or service integration constraints. Relevant targets for AI accuracy, cost and time saved remain unmeasured.
 
-**Docs updated:** [Build plan](../../BUILD_PLAN.md), [README](../../README.md), [architecture status](../../Architecture.md), [A1 implementation note](../agents/Receipt_Extraction_Agent.md). Next cycle has not started.
+**Docs updated:** [Build plan](BUILD_PLAN.md), [README](../../README.md), [architecture status](../architecture/Architecture.md), [A1 implementation note](../agents/Receipt_Extraction_Agent.md). Next cycle has not started.
 
 
 ### ITER-002 — Workflow reconciliation and document organization
@@ -149,7 +149,7 @@ Phase 0 should establish the runnable scaffold and labelled Meal cases. Validate
 
 **Next action:** implement Phase 1 demo sessions, confirmed chat-created reports and shared manual/Gmail evidence intake. Reuse user-confirmed GCP setup for aban.hackathon@gmail.com, verifying callbacks and actual bytes in this application's environment.
 
-**Docs updated:** [vision](../../Scout_Vision.md), [architecture](../../Architecture.md), [build plan](../../BUILD_PLAN.md), [README](../../README.md), [A1](../agents/Receipt_Extraction_Agent.md), [policy](../policy/Synthetic_T&E_Policy.md), [Gmail](../integrations/GMAIL.md).
+**Docs updated:** [vision](Scout_Vision.md), [architecture](../architecture/Architecture.md), [build plan](BUILD_PLAN.md), [README](../../README.md), [A1](../agents/Receipt_Extraction_Agent.md), [policy](../policy/Synthetic_T&E_Policy.md), [Gmail](../integrations/GMAIL.md).
 
 **Revisit trigger:** actual implementation evidence conflicts with session isolation, partial-release correctness, provider limits or usability. No calendar estimate, live integration success or achieved quality/savings is claimed by this docs update.
 

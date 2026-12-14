@@ -27,7 +27,8 @@ from scripts.postgres_test_support import (
 from scripts.smoke_diagnostics import DiagnosticFailure, diagnostic_phase, safe_error_code
 
 PROJECT_REF = "lchwjzunjqtakjdnzrze"
-REVISION = ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
+MIGRATIONS = Config(str(ROOT / "backend" / "alembic.ini"))
+REVISION = ScriptDirectory.from_config(MIGRATIONS).get_current_head()
 
 
 class SmokeFailure(DiagnosticFailure):

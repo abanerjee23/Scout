@@ -22,11 +22,13 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.11.7'
-      - run: uv sync --frozen
-      - run: uv run ruff check backend scripts
-      - run: uv run pytest -q
-      - run: uv run python -m scout.fixture_check
-      - run: uv run python -m scout.worker --check
+          python-version: '3.12'
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --frozen
+      - run: uv run --project backend --frozen ruff check --config backend/pyproject.toml backend scripts
+      - run: uv run --project backend --frozen pytest backend/tests -q
+      - run: uv run --project backend --frozen python -m scout.fixture_check
+      - run: uv run --project backend --frozen python -m scout.worker --check
   frontend:
     runs-on: ubuntu-latest
     services:
@@ -48,7 +50,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.11.7'
-      - run: uv sync --frozen
+          python-version: '3.12'
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --frozen
         working-directory: .
       - uses: actions/setup-node@v4
         with:
@@ -77,8 +81,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.11.7'
-      - run: uv sync --frozen
+          python-version: '3.12'
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --frozen
       - name: Isolated synthetic TLS PostgreSQL and HTTP restart smoke
         env:
           SUPABASE_SMOKE_DATABASE_URL: ${{ secrets.SUPABASE_SMOKE_DATABASE_URL }}
-        run: uv run --frozen python -m scripts.supabase_smoke
+        run: uv run --project backend --frozen python -m scripts.supabase_smoke

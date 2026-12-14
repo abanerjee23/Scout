@@ -26,7 +26,7 @@ def migrate():
     engine = postgres_engine(settings.database_url, schema="unloop_app", production=True)
     try:
         with engine.connect() as db:
-            config = Config(str(Path("alembic.ini")))
+            config = Config(str(Path("backend/alembic.ini")))
             config.attributes["connection"] = db
             command.upgrade(config, "head")
     finally:

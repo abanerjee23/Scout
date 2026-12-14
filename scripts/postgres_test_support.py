@@ -37,7 +37,7 @@ def require_client_tls(connection):
 
 
 def migrate(engine):
-    config = Config(str(ROOT / "alembic.ini"))
+    config = Config(str(ROOT / "backend" / "alembic.ini"))
     with engine.begin() as connection:
         config.attributes["connection"] = connection
         command.upgrade(config, "head")

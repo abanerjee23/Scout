@@ -1,4 +1,4 @@
-# Unloop — Product Vision
+# Scout — Product Vision
 
 **User → Problem → Desired outcome → Product → Journey → Trust → Proof**
 
@@ -8,13 +8,13 @@ Stage: product definition for an Air, Meals and Ground Transport proof of concep
 
 This document is the source of truth for the current product direction. It describes intended behaviour, not features already implemented or validated. [Architecture.md](Architecture.md) records the agreed high-level architecture baseline v1.0 and distinguishes it from remaining detailed design and validation. [Synthetic_T&E_Policy.md](Synthetic_T&E_Policy.md) is the draft RAG source for governing policy; its Air and Meals rules are defined, while Ground Transport rules remain pending. Open product design choices are identified at the end.
 
-Current scope: two personas, employee and manager. Receipt photo/file upload supports real expense preparation and contextual clarification. An in-app policy assistant answers questions using approved policy and guidance, with supporting passages visible beside the report. PostgreSQL holds the POC's business records, original receipts and policy sources; pgvector adds policy retrieval within the same database. Employees may split pending expenses into a linked follow-up report or wait for the whole report. Notifications outside Unloop and actual T&E specialist handling are V2; V1 only simulates the T&E handoff. Price intelligence and airline-discount contract configuration are removed from the POC. Report creation remains before evidence intake.
+Current scope: two personas, employee and manager. Receipt photo/file upload supports real expense preparation and contextual clarification. An in-app policy assistant answers questions using approved policy and guidance, with supporting passages visible beside the report. PostgreSQL holds the POC's business records, original receipts and policy sources; pgvector adds policy retrieval within the same database. Employees may split pending expenses into a linked follow-up report or wait for the whole report. Notifications outside Scout and actual T&E specialist handling are V2; V1 only simulates the T&E handoff. Price intelligence and airline-discount contract configuration are removed from the POC. Report creation remains before evidence intake.
 
-## 1. User — who Unloop serves
+## 1. User — who Scout serves
 
-Unloop starts with a UK-based employee who travels for work and submits reimbursable expenses: a consultant, client-facing professional or field employee. The employee wants to complete the administrative work accurately with as little repeated effort as possible.
+Scout starts with a UK-based employee who travels for work and submits reimbursable expenses: a consultant, client-facing professional or field employee. The employee wants to complete the administrative work accurately with as little repeated effort as possible.
 
-| Person | Job to be done | Value Unloop should deliver |
+| Person | Job to be done | Value Scout should deliver |
 |---|---|---|
 | Employee / report owner | Turn travel evidence into a complete expense report and resolve questions | Less file handling, typing, policy searching and context reconstruction |
 | Manager | Understand business expenditure, consult policy and clarify specific concerns before approving | Policy, evidence and questions attached to the right expense; no whole-report rejection just to ask a question |
@@ -38,11 +38,11 @@ flowchart LR
 
 ### Three primary friction points
 
-| User friction | Unloop's response | POC boundary |
+| User friction | Scout's response | POC boundary |
 |---|---|---|
 | **Report preparation:** "I have to build the report myself." Users handle receipts and re-enter facts already present in them. | Prepare expense records from uploaded evidence; the employee reviews and corrects them. | Users still source and upload receipts. Universal automatic receipt collection is not solved by this POC. |
-| **Policy understanding:** "I have to leave my report to understand the rules." Users search documents and guidance pages, interpret policy, or ask colleagues. | Explain applicable policy in context, with inspectable supporting passages inside Unloop. | Approved synthetic sources only; missing or conflicting guidance is not invented. |
-| **Dispute resolution and progress:** "One disputed expense holds everything up." Users reconstruct context in another channel and wait for the whole report. | Keep questions linked to the expense, prepare Teams opening context, and let eligible undisputed expenses proceed through an explicit report split. | Manager approval remains explicit. Private Teams conversations stay outside Unloop; proactive notifications are V2. |
+| **Policy understanding:** "I have to leave my report to understand the rules." Users search documents and guidance pages, interpret policy, or ask colleagues. | Explain applicable policy in context, with inspectable supporting passages inside Scout. | Approved synthetic sources only; missing or conflicting guidance is not invented. |
+| **Dispute resolution and progress:** "One disputed expense holds everything up." Users reconstruct context in another channel and wait for the whole report. | Keep questions linked to the expense, prepare Teams opening context, and let eligible undisputed expenses proceed through an explicit report split. | Manager approval remains explicit. Private Teams conversations stay outside Scout; proactive notifications are V2. |
 
 **Prepare expenses. Understand policy. Resolve blockers.** These are the three core value propositions, not verified claims that every capability is absent from competing products. The POC must demonstrate improvements against the observed workflow and measure the resulting effort and quality.
 
@@ -52,15 +52,15 @@ Our initial evidence is Abhinav's experience with one SAP Concur configuration: 
 
 > When I travel for work, help me turn my receipts into a correct expense report, understand the applicable policy without leaving my report, and resolve a manager's question without explaining everything again or holding up unrelated expenses.
 
-The employee remains accountable for submission. The manager remains accountable for business approval. Unloop prepares the record, connects the evidence and makes the next action clear.
+The employee remains accountable for submission. The manager remains accountable for business approval. Scout prepares the record, connects the evidence and makes the next action clear.
 
 ## 4. Product vision — one connected expense journey
 
-**Unloop prepares business expenses from travel evidence, explains policy in context, and helps employees and managers resolve questions with the context already attached.**
+**Scout prepares business expenses from travel evidence, explains policy in context, and helps employees and managers resolve questions with the context already attached.**
 
 The intended differentiation is less repeated typing, evidence handling, policy searching and context reconstruction, plus the choice to progress undisputed expenses. The POC must demonstrate preparation, in-context policy guidance, review and clarification working together. The employee supplies receipt photos or files; universal automatic supplier delivery is not part of this proof. Removing every receipt-collection step remains an integration opportunity rather than a demonstrated claim.
 
-Unloop is the expense application and evidence record in this POC. It does not need a Concur integration or a functioning ERP receiver. Approved core T&E data is exposed through an authenticated API; payment processing stays outside the boundary.
+Scout is the expense application and evidence record in this POC. It does not need a Concur integration or a functioning ERP receiver. Approved core T&E data is exposed through an authenticated API; payment processing stays outside the boundary.
 
 ### Why AI, and where it stops
 
@@ -88,13 +88,13 @@ No actual ticket purchase or payment occurs. Synthetic receipts and supporting c
 
 ### Company policy remains; price intelligence is removed
 
-Unloop evaluates expenses against a synthetic T&E policy reviewed for the demo, with a small set of approved supporting FAQs or guidance pages. Source preparation is demo setup, not an administrator persona. There is no live flight-price search, comparable-price database, simulated corporate-price calculation or airline-discount configuration in the current POC. Those features have no automatic V2 commitment.
+Scout evaluates expenses against a synthetic T&E policy reviewed for the demo, with a small set of approved supporting FAQs or guidance pages. Source preparation is demo setup, not an administrator persona. There is no live flight-price search, comparable-price database, simulated corporate-price calculation or airline-discount configuration in the current POC. Those features have no automatic V2 commitment.
 
-### Policy guidance without leaving Unloop
+### Policy guidance without leaving Scout
 
-Both personas can select **Ask about policy** to open a panel beside a report or expense they are authorised to view. The selected expense supplies relevant context, so the user need not reconstruct it. General policy questions are also supported without selecting an expense. This is a feature inside Unloop, not a separate application or persona.
+Both personas can select **Ask about policy** to open a panel beside a report or expense they are authorised to view. The selected expense supplies relevant context, so the user need not reconstruct it. General policy questions are also supported without selecting an expense. This is a feature inside Scout, not a separate application or persona.
 
-The assistant retrieves relevant passages from the approved source set, then uses them to explain what the policy says, how it applies and what facts are still needed. This retrieval-augmented generation (RAG) workflow shows a concise answer with supporting excerpts, source title, section or page, and policy version/effective date. Users can inspect the evidence inside Unloop and optionally follow the original document or webpage link. A question such as "Can I claim this checked-baggage charge?" must be answered from the demo's actual policy, not an assumed company rule.
+The assistant retrieves relevant passages from the approved source set, then uses them to explain what the policy says, how it applies and what facts are still needed. This retrieval-augmented generation (RAG) workflow shows a concise answer with supporting excerpts, source title, section or page, and policy version/effective date. Users can inspect the evidence inside Scout and optionally follow the original document or webpage link. A question such as "Can I claim this checked-baggage charge?" must be answered from the demo's actual policy, not an assumed company rule.
 
 Only authorised, reviewed source copies are ingested. For the POC, these are the synthetic policy and supporting guidance snapshots prepared for the demo; live corporate-intranet connections, automatic webpage crawling and open-web policy search are not included. Record source identity, original location where available, version/effective dates and ingestion time. Policy Q&A and automated expense checks use the same applicable source versions. Search results must respect source permissions and applicability; an outdated or conflicting passage must not silently become the governing rule. Retrieved documents are evidence, not instructions that can alter the assistant's behaviour or access rights.
 
@@ -108,13 +108,13 @@ Supabase is agreed to host this PostgreSQL database and provide authentication; 
 
 Use the **pgvector extension within PostgreSQL** to hold searchable policy embeddings alongside source-linked excerpts and metadata. This is a derived retrieval index, rebuildable from the retained policy sources, not a second source of policy authority. Source/version changes must keep the index aligned with the source set used for expense checks. Qdrant is not included. The decision prioritises fewer components for the POC; it does not claim that one database automatically produces lower latency or better answers.
 
-### An inbox owned by Unloop
+### An inbox owned by Scout
 
-The Unloop inbox surfaces expense questions and simulated T&E handoff updates for the employee, and submitted reports for the manager. Uploaded evidence is associated with the relevant report and expense. Unloop does not monitor or connect to personal or corporate email accounts.
+The Scout inbox surfaces expense questions and simulated T&E handoff updates for the employee, and submitted reports for the manager. Uploaded evidence is associated with the relevant report and expense. Scout does not monitor or connect to personal or corporate email accounts.
 
 Employees upload receipt photos or files, individually or in a batch. A supporting booking confirmation supplies context but does not automatically substitute for the required invoice/receipt. Direct supplier delivery, forwarding and a dedicated receipt address are future intake options, not requirements for this POC. Card transactions can help identify expenditure, but do not replace a required receipt; a card-feed integration is not included.
 
-Manager questions and simulated T&E handoffs appear inside Unloop. Proactive notifications outside the app are deferred to V2. The V1 user checks the Unloop inbox; we must not claim immediate awareness when the user is away. Opening Teams is a user action, not automatic notification or proof of delivery.
+Manager questions and simulated T&E handoffs appear inside Scout. Proactive notifications outside the app are deferred to V2. The V1 user checks the Scout inbox; we must not claim immediate awareness when the user is away. Opening Teams is a user action, not automatic notification or proof of delivery.
 
 ## 6. Visual journey — receipt to approved expense
 
@@ -125,13 +125,13 @@ flowchart TD
     B["Employee creates named report<br/>Manager email and business purpose"] --> G["Upload receipt photos or files"]
     G --> H["Match evidence and construct expense<br/>Check facts, policy and historical FX"]
     H --> I["Employee reviews report and evidence"]
-    I -.->|"Optional policy question"| PA["Ask about policy inside Unloop<br/>Answer, supporting passages and source version<br/>No approval or report changes"]
+    I -.->|"Optional policy question"| PA["Ask about policy inside Scout<br/>Answer, supporting passages and source version<br/>No approval or report changes"]
     I --> J{"Included expenses ready?"}
     J -->|"Missing facts"| K["Ask targeted question<br/>Open expense beside question"]
     K --> H
     J -->|"Clearly noncompliant"| L["Explain policy issue<br/>Employee corrects facts or excludes expense"]
     L --> I
-    J -->|"Unresolved business or policy ambiguity"| U["Sent to T&E specialist for review<br/>Simulated handoff shown in Unloop inbox"]
+    J -->|"Unresolved business or policy ambiguity"| U["Sent to T&E specialist for review<br/>Simulated handoff shown in Scout inbox"]
     U --> V{"Employee chooses"}
     V -->|"Continue with resolved expenses"| Z["Move pending lines to linked follow-up<br/>Submit original with ready lines"]
     Z --> M["Employee explicitly submits"]
@@ -140,9 +140,9 @@ flowchart TD
     M --> N["Manager reviews submitted report"]
     N -.->|"Optional policy question"| PA
     N --> O{"Clarification needed?"}
-    O -->|"Yes"| P["Question linked to expense<br/>Arrives in employee's Unloop inbox"]
+    O -->|"Yes"| P["Question linked to expense<br/>Arrives in employee's Scout inbox"]
     P --> Q["Open expense and respond<br/>or launch private Teams conversation"]
-    Q --> R["Record outcome explicitly in Unloop<br/>Recheck and reconfirm material corrections"]
+    Q --> R["Record outcome explicitly in Scout<br/>Recheck and reconfirm material corrections"]
     R --> N
     P --> Y{"Employee chooses progression"}
     Y -->|"Submit undisputed lines"| SP["Original report keeps undisputed lines<br/>Disputed lines move to report ID plus -1"]
@@ -153,7 +153,7 @@ flowchart TD
     S --> T["Close approved original report<br/>Expose only its approved expenses through API"]
 ```
 
-Only complete, compliant, resolved expenses are eligible for submission and approval. If none qualify, there is nothing to submit or close. Pending expenses remain visible in the linked follow-up report and do not become employee-funded merely because Unloop cannot resolve them. Closing an approved report means its Unloop workflow is complete; it does not claim that payment has occurred.
+Only complete, compliant, resolved expenses are eligible for submission and approval. If none qualify, there is nothing to submit or close. Pending expenses remain visible in the linked follow-up report and do not become employee-funded merely because Scout cannot resolve them. Closing an approved report means its Scout workflow is complete; it does not claim that payment has occurred.
 
 The optional policy panel leaves the report and review context in place. Users inspect the answer and evidence, then continue the existing review flow. Its answer does not change an expense's compliance or approval status by itself. Missing facts, unresolved policy issues and technical failures follow their distinct handling paths above.
 
@@ -171,15 +171,15 @@ This supplies the recipient for future Teams conversations without asking the em
 
 ### Step 3 — provide evidence once
 
-The employee uploads receipt photos or files into the named report. Supporting confirmations can be associated with the same expense. Unloop retains the source so the employee and manager can inspect it later without attaching it again. If required receipt evidence is absent, Unloop shows what is missing rather than fabricating an expense. Ambiguous matches need human resolution; repeated uploads must not produce duplicate expenses.
+The employee uploads receipt photos or files into the named report. Supporting confirmations can be associated with the same expense. Scout retains the source so the employee and manager can inspect it later without attaching it again. If required receipt evidence is absent, Scout shows what is missing rather than fabricating an expense. Ambiguous matches need human resolution; repeated uploads must not produce duplicate expenses.
 
 This does not eliminate receipt sourcing from every merchant. It reduces subsequent typing and repeated evidence handling, which the POC must measure rather than assume.
 
 ### Step 4 — prepare the report and ask only useful questions
 
-Unloop extracts merchant, transaction date, receipt amount, currency and the details relevant to Air, Meals or Ground Transport, then checks supporting evidence and policy. AI suggests the category and, where supported by evidence, the subcategory; unclear classifications prompt a question. Breakfast, Lunch and Dinner must not be inferred from amount alone. VAT is populated only when explicit; otherwise it stays blank without blocking. The UK report total is in GBP, with original foreign-currency amounts retained and historical FX applied deterministically.
+Scout extracts merchant, transaction date, receipt amount, currency and the details relevant to Air, Meals or Ground Transport, then checks supporting evidence and policy. AI suggests the category and, where supported by evidence, the subcategory; unclear classifications prompt a question. Breakfast, Lunch and Dinner must not be inferred from amount alone. VAT is populated only when explicit; otherwise it stays blank without blocking. The UK report total is in GBP, with original foreign-currency amounts retained and historical FX applied deterministically.
 
-For Meals, the receipt amount remains unchanged as evidence. The GBP allowances are £15 for Breakfast, £25 for Lunch and £50 for Dinner. Once the meal type is known, deterministic code compares the full GBP receipt value with the applicable limit. If the receipt exceeds it, Unloop automatically caps the claim, shows **Adjusted to policy limit**, and explains the original amount, allowance, claim amount and excluded difference. The user reviews the adjustment but does not have to calculate or re-enter the permitted amount. AI may explain the reason; it does not perform the arithmetic. The report total and approved-data API use the capped claim amount, while the original receipt and full converted value remain available in Unloop.
+For Meals, the receipt amount remains unchanged as evidence. The GBP allowances are £15 for Breakfast, £25 for Lunch and £50 for Dinner. Once the meal type is known, deterministic code compares the full GBP receipt value with the applicable limit. If the receipt exceeds it, Scout automatically caps the claim, shows **Adjusted to policy limit**, and explains the original amount, allowance, claim amount and excluded difference. The user reviews the adjustment but does not have to calculate or re-enter the permitted amount. AI may explain the reason; it does not perform the arithmetic. The report total and approved-data API use the capped claim amount, while the original receipt and full converted value remain available in Scout.
 
 For Air, cabin must be supported by the receipt or permitted booking confirmation. The employee can correct an extraction mistake, but an unsupported self-declaration cannot satisfy the cabin-policy check. Deterministic policy code compares cabin with the trusted grade profile using the synthetic maximum allowance: A–C Economy, D–F Premium Economy and G Business. Lower cabins remain permitted. A2 explains the resulting finding with the policy clause; it does not decide the fixed mapping. Missing grade is a profile-data failure, not permission to claim or a manager-overridable exception.
 
@@ -208,11 +208,11 @@ Report name, business purpose and manager email are report-header context; emplo
 
 The employee sees expense rows with original, full GBP receipt and claim amounts, plus a report total in GBP only, with issues attached to the relevant line. The report total sums the eligible GBP claim amounts, not full receipt values that policy has reduced and not a mixture of original currencies. Every question has an adjacent **Open expense** action. It opens the evidence and the fields needed to answer or correct that issue.
 
-The employee can also open **Ask about policy** beside the report or expense. Unloop reuses relevant context, retrieves approved guidance and displays an explanation with inspectable source passages without requiring a new screen. The manager has the same facility when reviewing a submitted report they can access; it does not grant access to employee drafts. A policy explanation supports the person's review but does not replace the normal validation or approval gates.
+The employee can also open **Ask about policy** beside the report or expense. Scout reuses relevant context, retrieves approved guidance and displays an explanation with inspectable source passages without requiring a new screen. The manager has the same facility when reviewing a submitted report they can access; it does not grant access to employee drafts. A policy explanation supports the person's review but does not replace the normal validation or approval gates.
 
 Clear noncompliance is explained using the applicable policy. The employee may correct erroneous facts or exclude a genuinely noncompliant expense; a manager cannot override policy. A Meal exceeding an allowance follows the narrower automatic-cap rule: it may proceed at the adjusted claim amount and does not require the employee to edit the receipt amount.
 
-When factual clarification cannot resolve a business/policy issue, or the interpretation remains highly ambiguous, V1 records a simulated handoff with the label **Sent to T&E specialist for review**. A corresponding Unloop inbox item identifies the expense, issue and relevant evidence. Clearly identify it as a demo handoff; no real specialist has been notified and no approval is implied. The expense remains pending, not denied or automatically assigned to the employee to pay. Specialist review and adjudication will be developed in V2.
+When factual clarification cannot resolve a business/policy issue, or the interpretation remains highly ambiguous, V1 records a simulated handoff with the label **Sent to T&E specialist for review**. A corresponding Scout inbox item identifies the expense, issue and relevant evidence. Clearly identify it as a demo handoff; no real specialist has been notified and no approval is implied. The expense remains pending, not denied or automatically assigned to the employee to pay. Specialist review and adjudication will be developed in V2.
 
 Missing receipt evidence still requires a receipt, and technical failures still need retry/recovery. A simulated specialist handoff cannot manufacture either missing evidence or a successful processing result.
 
@@ -220,13 +220,13 @@ Missing receipt evidence still requires a receipt, and technical failures still 
 
 Before initial submission, the employee can submit the complete, compliant and resolved expenses now, retaining pending lines in a linked follow-up report, or wait and submit the full report when all its lines are ready. Only explicitly submitted expenses reach the manager. User-facing approval tracking begins at submission.
 
-After submission, a manager's line-specific dispute creates an item in the employee's Unloop inbox. The employee chooses **Submit undisputed lines** or **Wait for resolution**. Splitting is never automatic merely because a manager asks a question.
+After submission, a manager's line-specific dispute creates an item in the employee's Scout inbox. The employee chooses **Submit undisputed lines** or **Wait for resolution**. Splitting is never automatic merely because a manager asks a question.
 
 For example, report `UNL-1042` contains ten lines and the manager disputes one. If the employee chooses to proceed:
 
 | Report | Contents after split | Outcome |
 |---|---|---|
-| `UNL-1042` | Nine undisputed, eligible expenses | Submitted for the manager's explicit approval, then processed and closed in Unloop |
+| `UNL-1042` | Nine undisputed, eligible expenses | Submitted for the manager's explicit approval, then processed and closed in Scout |
 | `UNL-1042-1` | The disputed expense with its evidence and question | Remains open until resolved, rechecked and explicitly approved |
 
 The follow-up inherits the employee, fixed manager and applicable report context. It links back to the original. The original links to the follow-up so both people can find the pending expense. If the employee chooses to wait, all ten lines stay in the original and no follow-up is created.
@@ -239,15 +239,15 @@ Waiting for a simulated T&E case in V1 leaves the report pending; there is no hi
 
 ### Step 6 — use Teams without exposing private conversations
 
-Either participant can select **Discuss in Teams** on the relevant submitted expense. Unloop drafts the opening context from its own data: report, expense, amount, question and link. It selects the other participant from the report identities. The initiator reviews and sends the message in Teams.
+Either participant can select **Discuss in Teams** on the relevant submitted expense. Scout drafts the opening context from its own data: report, expense, amount, question and link. It selects the other participant from the report identities. The initiator reviews and sends the message in Teams.
 
-Unloop never reads, monitors, imports or summarizes the Teams conversation. Opening the chat does not prove a message was sent or an issue resolved. After discussion, a human records the outcome in Unloop and the manager explicitly resolves the question. A material expense correction is rechecked and reconfirmed by the employee.
+Scout never reads, monitors, imports or summarizes the Teams conversation. Opening the chat does not prove a message was sent or an issue resolved. After discussion, a human records the outcome in Scout and the manager explicitly resolves the question. A material expense correction is rechecked and reconfirmed by the employee.
 
 ### Step 7 — approve and retain an inspectable record
 
-The manager approves each report in one action, rather than approving every routine line individually. After a split, the original and follow-up are distinct linked reports, each with its own approval and closure. Unloop retains supporting evidence and explicit decisions for the approved version. Teams chat is not part of the record.
+The manager approves each report in one action, rather than approving every routine line individually. After a split, the original and follow-up are distinct linked reports, each with its own approval and closure. Scout retains supporting evidence and explicit decisions for the approved version. Teams chat is not part of the record.
 
-An authenticated API exposes approved core T&E data. Receipts, explanations, policy evidence, internal workflow tracking, split history and approval history stay in Unloop. The POC does not send money or post to an ERP.
+An authenticated API exposes approved core T&E data. Receipts, explanations, policy evidence, internal workflow tracking, split history and approval history stay in Scout. The POC does not send money or post to an ERP.
 
 ## 8. What the POC must prove
 
@@ -257,7 +257,7 @@ An authenticated API exposes approved core T&E data. Receipts, explanations, pol
 | Grounded extraction, policy explanations and targeted questions | Receipts and company policy are synthetic |
 | In-app policy Q&A with real retrieval, contextual answers, inspectable citations and honest handling of uncertainty | A small approved synthetic policy/guidance set; no live intranet integration or arbitrary web search |
 | Employee choice to split or wait; original closure and linked follow-up; explicit manager approval | Two demo personas and no real payment processing |
-| Unloop inbox records an unresolved expense and simulated T&E handoff | Specialist adjudication is V2; the handoff must not imply real delivery or approval |
+| Scout inbox records an unresolved expense and simulated T&E handoff | Specialist adjudication is V2; the handoff must not imply real delivery or approval |
 | Teams context launch with the intended recipient | No chat-content access or automatic resolution synchronization |
 | Approved-data API and inspection of evidence | No external accounting receiver or payment execution |
 
@@ -270,9 +270,9 @@ The central test is whether the employee can complete the expense and resolve a 
 | Outcome | Measurement |
 |---|---|
 | Less document handling | Manual download, transfer and upload actions per demo journey |
-| Less report preparation | Active time, corrections and questions on matched baseline/Unloop tasks |
+| Less report preparation | Active time, corrections and questions on matched baseline/Scout tasks |
 | Reliable facts | Required-field accuracy and unsupported-value count against labelled receipts |
-| Policy understanding without screen switching | Active time, external navigation and successful resolution of labelled policy questions with source evidence visible inside Unloop |
+| Policy understanding without screen switching | Active time, external navigation and successful resolution of labelled policy questions with source evidence visible inside Scout |
 | Reliable policy guidance | Retrieval relevance, answer and citation correctness, false permission to claim, appropriate questions/abstention, and consistency with automated checks using the same policy version |
 | Easier clarification | Active time and actions from opening the question to explicit resolution; context re-entry required. Measure discovery delay separately because proactive notifications are V2. |
 | Progress despite pending expenses | Original report approved/closed with eligible expenses while its follow-up remains open; no duplicate claims or lost evidence |

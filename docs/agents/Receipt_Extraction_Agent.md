@@ -8,7 +8,7 @@ Status: executable category schema v0.2 with v0.1 Meal compatibility; bounded SD
 
 Current implementation: [contracts.py](../../backend/scout/contracts.py) retains the original Meal schema and adds the category schema; [extraction.py](../../backend/scout/extraction.py) constructs a no-tool OpenAI Agents SDK call, and [expense_worker.py](../../backend/scout/expense_worker.py) validates evidence, supported currencies, selected document roles and stale revisions before saving. Human locks are supplied as context and enforced by code on merge. A1/A3 pin `gpt-6.1-sol` with supported `medium` reasoning effort, prompt `categories-a1-2`, a 200,000-input cap and $2/M input/$10/M output reservation floors. Paid extraction remains disabled locally. [Current ledger](../product/BUILD_STATUS.md) separates deterministic checks from live quality; [ITER-001](../validation/ITER-001_VALIDATION.md) retains the original scaffold evidence.
 
-[Product vision](../../Scout_Vision.md) defines the product behaviour. [Architecture.md](../../Architecture.md) defines A1's system boundary. [Synthetic_T&E_Policy.md](../policy/Synthetic_T&E_Policy.md) supplies the owner-reviewed governing clauses that consume A1's evidence-backed Air output. This document makes the Receipt Extraction Agent buildable and testable.
+[Product vision](../product/Scout_Vision.md) defines the product behaviour. [Architecture.md](../architecture/Architecture.md) defines A1's system boundary. [Synthetic_T&E_Policy.md](../policy/Synthetic_T&E_Policy.md) supplies the owner-reviewed governing clauses that consume A1's evidence-backed Air output. This document makes the Receipt Extraction Agent buildable and testable.
 
 ## 1. Job and non-goals
 

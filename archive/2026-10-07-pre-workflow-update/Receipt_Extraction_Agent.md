@@ -1,4 +1,4 @@
-# Unloop — Receipt Extraction Agent Contract
+# Scout — Receipt Extraction Agent Contract
 
 **A1 · Evidence to structured expense candidate**
 
@@ -6,9 +6,9 @@ Updated: 28 September 2026
 Owner: Abhinav  
 Status: detailed-design baseline v0.1; agreed product fields are fixed, technical schemas remain subject to implementation validation
 
-Implementation note (29 September 2026): [backend/unloop/contracts.py](backend/unloop/contracts.py) implements the first Meal output schema and context-reference checks, tested in Phase 0. This is not a running extraction agent. Air/GT processing, the full input/locked-field contract, currency membership and document-role integration gates remain implementation work. [ITER-001](artifacts/ITER-001_VALIDATION.md) records the checks and limitations.
+Implementation note (29 September 2026): `backend/unloop/contracts.py` implements the first Meal output schema and context-reference checks, tested in Phase 0. This is not a running extraction agent. Air/GT processing, the full input/locked-field contract, currency membership and document-role integration gates remain implementation work. [ITER-001](artifacts/ITER-001_VALIDATION.md) records the checks and limitations.
 
-[Product vision](Unloop_Vision.md) defines the product behaviour. [Architecture.md](Architecture.md) defines A1's system boundary. [Synthetic_T&E_Policy.md](Synthetic_T&E_Policy.md) supplies the draft governing clauses that consume A1's evidence-backed Air output. This document makes the Receipt Extraction Agent buildable and testable.
+[Product vision](Scout_Vision.md) defines the product behaviour. [Architecture.md](Architecture.md) defines A1's system boundary. [Synthetic_T&E_Policy.md](Synthetic_T&E_Policy.md) supplies the draft governing clauses that consume A1's evidence-backed Air output. This document makes the Receipt Extraction Agent buildable and testable.
 
 ## 1. Job and non-goals
 

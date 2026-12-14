@@ -8,7 +8,7 @@ from scripts.cloud_verify_image import verification_recipe
 
 
 def test_production_recipe_is_portable_and_cloud_recipe_is_derived():
-    recipe = (Path(__file__).resolve().parents[2] / "Dockerfile").read_text()
+    recipe = (Path(__file__).resolve().parents[2] / "deploy" / "Dockerfile").read_text()
     assert "--mount=" not in recipe
     assert "proxy_ca" not in recipe and "proxy_bundle" not in recipe
     assert "RUN npm ci --strict-ssl=true" in recipe

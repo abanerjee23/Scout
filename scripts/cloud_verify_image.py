@@ -1,10 +1,11 @@
 """Build the production Dockerfile with temporary managed-Cloud CA mounts only.
 
-Railway uses the root Dockerfile unchanged. This wrapper derives a temporary
+Railway uses deploy/Dockerfile. This wrapper derives a temporary
 verification recipe; neither CA bytes nor Cloud paths enter the production recipe.
 """
 
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -48,7 +49,11 @@ def main():
     }
     with tempfile.TemporaryDirectory(prefix="scout-image-verification-") as directory:
         recipe = Path(directory) / "Dockerfile"
-        recipe.write_text(verification_recipe((ROOT / "Dockerfile").read_text()))
+        production = ROOT / "deploy" / "Dockerfile"
+        recipe.write_text(verification_recipe(production.read_text()))
+        shutil.copyfile(
+            production.with_suffix(".dockerignore"), recipe.with_suffix(".dockerignore")
+        )
         subprocess.run(
             [
                 "docker",

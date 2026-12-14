@@ -1,4 +1,4 @@
-# Unloop — Phased Implementation Plan
+# Scout — Phased Implementation Plan
 
 Updated: 29 September 2026  
 Owner: Abhinav  
@@ -18,7 +18,7 @@ Within every phase, use **Build → Validate → Improve → Repeat** and record
 
 Sources of truth:
 
-- [Product vision](Unloop_Vision.md): users, problems and intended behaviour.
+- [Product vision](Scout_Vision.md): users, problems and intended behaviour.
 - [Architecture](Architecture.md): components, responsibilities and integration boundaries.
 - [Synthetic policy](Synthetic_T&E_Policy.md): rule values, evidence requirements and policy clauses.
 - [A1 contract](Receipt_Extraction_Agent.md): receipt extraction inputs, outputs and failure handling.
@@ -126,7 +126,7 @@ No calendar estimates are claimed yet. Record actual time during Phases 0–2 an
 1. Define the remaining workflow contract immediately before implementation: short UI labels, repeated split suffixes and the manager's access to previously submitted follow-up evidence versus unsubmitted corrections. Keep the report's manager fixed.
 2. Implement explicit employee submission and a server-enforced eligibility gate. Only submission puts a report in the authenticated manager's inbox and starts approval tracking on the employee dashboard.
 3. Add line-linked questions, the employee inbox, **Open expense**, response recording and explicit manager resolution. Asking a question does not reject the whole report. Both personas can consult the Phase 4 policy panel.
-4. Implement A4 to draft clarification and Teams opening context using Unloop records. Launch a user-reviewed Teams deep link to the other report participant. Test with two actual test identities; a copyable-context fallback is useful but is not proof that Teams integration works. Unloop never reads chat or infers that a launch means a message was sent.
+4. Implement A4 to draft clarification and Teams opening context using Scout records. Launch a user-reviewed Teams deep link to the other report participant. Test with two actual test identities; a copyable-context fallback is useful but is not proof that Teams integration works. Scout never reads chat or infers that a launch means a message was sent.
 5. Implement **Wait for resolution** and **Submit undisputed lines** with a preview. Move pending expenses atomically to the linked `-1` report, retaining their identities and evidence. Recalculate claim totals and require manager approval of the exact revised original report.
 6. Add immutable approval snapshots, revision checks and idempotent submit/split/approve commands. Preserve Meal uniqueness across drafts, submitted reports and approved history so a closed report cannot be used to reclaim the same meal.
 7. Include the pre-submission split path for unresolved lines and the simulated specialist inbox item. A pending follow-up stays open until separately resolved, submitted and approved.
@@ -143,7 +143,7 @@ No calendar estimates are claimed yet. Record actual time during Phases 0–2 an
 2. Demonstrate the API with a saved example request/response. Verify that repeated reads return the same approved identity/version and that receipt value cannot be mistaken for the reimbursable claim. No ERP receiver is required.
 3. Deploy the Flask/React web service and worker on Railway against Supabase. Configure server-side secrets, migrations, health checks and basic worker diagnostics. Deployment may happen earlier for feedback; this phase is the hosted-demo completion gate.
 4. Exercise the complete journey in the hosted environment, including real extraction, both FX adapters, policy retrieval, Teams launch, split/approval and API access. Recheck relevant authentication, job recovery, source-version and stale-result cases.
-5. Run the final held-out regression set, measure representative latency/cost and record remaining failures. Capture active user time separately from system waiting time and receipt sourcing, using matched manual and Unloop tasks.
+5. Run the final held-out regression set, measure representative latency/cost and record remaining failures. Capture active user time separately from system waiting time and receipt sourcing, using matched manual and Scout tasks.
 6. Prepare a concise portfolio case study and demo: user/problem, why AI, scope/tradeoffs, architecture, baseline results, one measured improvement, unresolved limitations and next iteration. Mark synthetic inputs and the simulated specialist handoff visibly. Include run instructions and a known-limitations list.
 
 **Done when:** a new reviewer can run or open the demo, complete the core journey, inspect an approved-data API response and see measured results. A working synthetic POC is the release claim; production readiness remains a separate future assessment.

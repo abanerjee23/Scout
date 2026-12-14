@@ -1,4 +1,4 @@
-# Unloop — Synthetic Travel & Expense Policy
+# Scout — Synthetic Travel & Expense Policy
 
 **Policy source for the proof of concept**
 
@@ -10,11 +10,11 @@ Current coverage: Air and Meals rules defined; Ground Transport rules pending
 
 ## 1. Purpose and applicability
 
-This synthetic policy exists to test Unloop's expense assessment and in-product policy guidance. It is not the policy of a real employer and must not be used for real reimbursement decisions.
+This synthetic policy exists to test Scout's expense assessment and in-product policy guidance. It is not the policy of a real employer and must not be used for real reimbursement decisions.
 
 Once approved and activated, this version applies to Air and Meals in the UK-company proof of concept. The employee's report currency is GBP. Ground Transport rules are pending.
 
-Clause IDs are stable citation labels for Unloop. A later policy version may amend a clause, but must not reuse its ID for a different rule. Unloop must show the policy version and applicable clause when explaining a finding.
+Clause IDs are stable citation labels for Scout. A later policy version may amend a clause, but must not reuse its ID for a different rule. Scout must show the policy version and applicable clause when explaining a finding.
 
 ## 2. General evidence rules
 
@@ -30,7 +30,7 @@ The employee may correct an extraction error. A correction does not become polic
 
 ### GEN-03 — Missing and ambiguous evidence
 
-If required evidence is missing, unreadable, contradictory or ambiguous, the expense is **Needs information**. Unloop must ask for the specific missing fact or clearer evidence. It must not guess, deny the expense as noncompliant, or treat an evidence problem as policy ambiguity.
+If required evidence is missing, unreadable, contradictory or ambiguous, the expense is **Needs information**. Scout must ask for the specific missing fact or clearer evidence. It must not guess, deny the expense as noncompliant, or treat an evidence problem as policy ambiguity.
 
 ### GEN-04 — VAT
 
@@ -86,17 +86,17 @@ If the available documents do not establish the cabin class, the expense is **Ne
 
 An Air expense is **Compliant** with the cabin rule when its evidence-supported cabin is at or below the maximum allowed for the trusted employee grade.
 
-An Air expense is **Noncompliant** when its evidence-supported cabin is above that maximum. Unloop must identify the booked cabin, the permitted maximum and this policy clause. The employee may correct an evidence or profile error through the appropriate controlled process, or exclude a genuinely noncompliant line before submitting the report. The manager cannot approve it as an exception.
+An Air expense is **Noncompliant** when its evidence-supported cabin is above that maximum. Scout must identify the booked cabin, the permitted maximum and this policy clause. The employee may correct an evidence or profile error through the appropriate controlled process, or exclude a genuinely noncompliant line before submitting the report. The manager cannot approve it as an exception.
 
 ## 4. Meal expenses
 
 ### MEAL-01 — Meal type
 
-Every Meal expense must be classified as **Breakfast**, **Lunch** or **Dinner**. Unloop may use explicit receipt wording, purchased items and time context to suggest the meal type, but must never infer it from the amount alone. If the evidence does not establish the type reliably, the expense is **Needs information** and the employee must confirm or correct it before the allowance is applied.
+Every Meal expense must be classified as **Breakfast**, **Lunch** or **Dinner**. Scout may use explicit receipt wording, purchased items and time context to suggest the meal type, but must never infer it from the amount alone. If the evidence does not establish the type reliably, the expense is **Needs information** and the employee must confirm or correct it before the allowance is applied.
 
 ### MEAL-02 — Preserve the receipt amount
 
-The total shown on the receipt remains the original expense amount and must never be overwritten by a policy allowance. For a foreign-currency receipt, Unloop first converts the full receipt amount to GBP using the rules in CUR-02 and CUR-03.
+The total shown on the receipt remains the original expense amount and must never be overwritten by a policy allowance. For a foreign-currency receipt, Scout first converts the full receipt amount to GBP using the rules in CUR-02 and CUR-03.
 
 The expense record must distinguish:
 
@@ -110,9 +110,9 @@ The expense record must distinguish:
 
 If the full GBP receipt amount is within the allowance for the confirmed meal type, the full amount is included in the claim.
 
-If it exceeds the allowance, Unloop automatically sets the claim amount to the policy limit. The difference is shown as **Amount above policy limit** and is not included in the report total or downstream approved amount. The employee must not be required to calculate or re-enter the maximum claim manually.
+If it exceeds the allowance, Scout automatically sets the claim amount to the policy limit. The difference is shown as **Amount above policy limit** and is not included in the report total or downstream approved amount. The employee must not be required to calculate or re-enter the maximum claim manually.
 
-The expense receives the user-facing outcome **Adjusted to policy limit** and remains eligible for review and submission at the adjusted amount. Unloop must state the receipt amount, applicable allowance, claim amount, excluded difference and governing clause. The employee may reduce the claim further or exclude the expense, but cannot increase it above the policy limit. The manager cannot override the limit.
+The expense receives the user-facing outcome **Adjusted to policy limit** and remains eligible for review and submission at the adjusted amount. Scout must state the receipt amount, applicable allowance, claim amount, excluded difference and governing clause. The employee may reduce the claim further or exclude the expense, but cannot increase it above the policy limit. The manager cannot override the limit.
 
 The amount comparison and adjustment are deterministic calculations. AI may explain the adjustment in plain language, but must not perform or control the arithmetic.
 
@@ -126,7 +126,7 @@ The maximum claim amounts are:
 | Lunch | £25 |
 | Dinner | £50 |
 
-These are separate GBP limits for each meal, not a combined daily allowance or a budget that can be filled using several receipts. Unloop applies the limit only after the meal type is supported or confirmed. The receipt amount must never be used to infer whether the expense is Breakfast, Lunch or Dinner.
+These are separate GBP limits for each meal, not a combined daily allowance or a budget that can be filled using several receipts. Scout applies the limit only after the meal type is supported or confirmed. The receipt amount must never be used to infer whether the expense is Breakfast, Lunch or Dinner.
 
 ### MEAL-05 — Tips and service charges
 
@@ -136,9 +136,9 @@ The complete receipt total, including any tip or service charge shown on the rec
 
 For each employee, receipt date and meal type, exactly one Meal expense may be claimed. That expense must represent one meal purchased from one restaurant and must be supported by exactly one final receipt from that restaurant.
 
-Unloop must not combine multiple receipts into one Meal expense, add several smaller receipts up to the policy limit, or allow one meal to be split across multiple expense lines. For example, ten £5 Dinner receipts cannot be combined into a £50 Dinner claim. If more than one receipt or Meal expense exists for the same employee, receipt date and meal type, the affected expenses are **Needs information** while the employee selects the single receipt to claim and excludes the others. If the submitted claim still depends on multiple receipts or restaurants, it is **Noncompliant** and cannot proceed.
+Scout must not combine multiple receipts into one Meal expense, add several smaller receipts up to the policy limit, or allow one meal to be split across multiple expense lines. For example, ten £5 Dinner receipts cannot be combined into a £50 Dinner claim. If more than one receipt or Meal expense exists for the same employee, receipt date and meal type, the affected expenses are **Needs information** while the employee selects the single receipt to claim and excludes the others. If the submitted claim still depends on multiple receipts or restaurants, it is **Noncompliant** and cannot proceed.
 
-Two uploads that are verified as copies of the same receipt are a duplicate-upload problem, not two policy receipts. Unloop should retain one evidence record and must not create or pay a second claim.
+Two uploads that are verified as copies of the same receipt are a duplicate-upload problem, not two policy receipts. Scout should retain one evidence record and must not create or pay a second claim.
 
 ## 5. Currency and conversion
 
@@ -148,7 +148,7 @@ The report submission currency is GBP. A GBP expense is recorded in GBP and does
 
 ### CUR-02 — Foreign-currency expenses
 
-For an expense incurred in another currency, Unloop must retain and display:
+For an expense incurred in another currency, Scout must retain and display:
 
 - the original amount and transaction currency;
 - the converted GBP amount;
@@ -161,18 +161,18 @@ Conversion changes neither the original amount nor its currency.
 
 The FX conversion date must equal the receipt date. It must not be replaced by the upload, processing, travel or report-submission date.
 
-Unloop first uses a saved acceptable rate for that source, currency pair and date. Otherwise it requests the receipt-date rate from Frankfurter pinned to ECB data, with Open Exchange Rates as the approved fallback. If neither source supplies an acceptable matching-date rate, the expense is **Conversion pending** and cannot be submitted until the conversion is resolved. An earlier rate must not be relabelled as a receipt-date rate.
+Scout first uses a saved acceptable rate for that source, currency pair and date. Otherwise it requests the receipt-date rate from Frankfurter pinned to ECB data, with Open Exchange Rates as the approved fallback. If neither source supplies an acceptable matching-date rate, the expense is **Conversion pending** and cannot be submitted until the conversion is resolved. An earlier rate must not be relabelled as a receipt-date rate.
 
-The fallback rate may have a different published basis from the ECB rate; Unloop must preserve the provider and actual rate record used rather than present the sources as identical.
+The fallback rate may have a different published basis from the ECB rate; Scout must preserve the provider and actual rate record used rather than present the sources as identical.
 
 ## 6. Interpretation and user-facing outcomes
 
-Unloop may produce the following user-facing outcomes for rules covered by this policy:
+Scout may produce the following user-facing outcomes for rules covered by this policy:
 
 | Outcome | Meaning | Required next step |
 |---|---|---|
 | **Compliant** | Required facts are available and the expense meets all applicable rules in this version | Employee reviews the expense before submission |
-| **Adjusted to policy limit** | A Meal receipt exceeds its allowance and Unloop has capped the claim deterministically | Show the original, limit, claim amount and excluded difference; employee reviews before submission |
+| **Adjusted to policy limit** | A Meal receipt exceeds its allowance and Scout has capped the claim deterministically | Show the original, limit, claim amount and excluded difference; employee reviews before submission |
 | **Noncompliant** | Supported facts clearly breach an applicable rule | Explain the rule; employee corrects an error or excludes the line |
 | **Needs information** | A required fact or evidence is missing, unreadable, contradictory or ambiguous | Ask a targeted question or request evidence |
 | **Employee profile incomplete** | Trusted grade is unavailable or invalid | Correct the controlled employee profile; do not ask the employee to self-declare grade |
@@ -181,13 +181,13 @@ Unloop may produce the following user-facing outcomes for rules covered by this 
 
 **Sent to T&E specialist for review** is not used for missing evidence, incomplete profiles, unsupported categories, retrieval outages or other technical failures. Those conditions keep their own explicit status. The specialist handoff is simulated in V1 and does not grant approval.
 
-When this policy contains no applicable rule, Unloop must say that the current policy does not answer the question. Absence of a rule is not permission and must not be converted into an invented restriction.
+When this policy contains no applicable rule, Scout must say that the current policy does not answer the question. Absence of a rule is not permission and must not be converted into an invented restriction.
 
 ## 7. Source precedence and version use
 
 Once this policy is approved, its governing clauses take precedence over supporting FAQ or guidance material. Supporting material may explain a rule but cannot change an allowance, create an exception or override a clause.
 
-Unloop must assess an expense and answer related policy questions using the same applicable policy version. It must record the version used. A newer draft must not silently replace the version attached to an existing assessment or approved report.
+Scout must assess an expense and answer related policy questions using the same applicable policy version. It must record the version used. A newer draft must not silently replace the version attached to an existing assessment or approved report.
 
 The effective-date rule for choosing between two active policy versions is not yet agreed. Until it is, only one approved version may be active in the POC.
 
@@ -205,7 +205,7 @@ This version does not define or assess:
 - Ground Transport allowances; or
 - Accommodation.
 
-Unloop must not infer a rule for these topics from common practice or open-web content.
+Scout must not infer a rule for these topics from common practice or open-web content.
 
 ## 9. Decisions required for the next policy revision
 

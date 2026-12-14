@@ -34,11 +34,11 @@ These are scaffold/data preparation fixes, not evidence of better model behaviou
 
 ## Evidence files and reproducibility
 
-- [Backend tests](../backend/tests/)
-- [Browser tests](../frontend/tests/preview.spec.ts)
-- [Fixture checker](../backend/unloop/fixture_check.py)
-- [Fixture guidance](../fixtures/meals/README.md)
-- [Desktop capture](local/phase0-desktop.png) and [mobile capture](local/phase0-mobile.png) are local generated evidence; rerun browser tests to regenerate them.
+- Backend tests (`../backend/tests/`)
+- Browser tests (`../frontend/tests/preview.spec.ts`)
+- Fixture checker (`../backend/unloop/fixture_check.py`)
+- Fixture guidance (`../fixtures/meals/README.md`)
+- Desktop capture (`local/phase0-desktop.png`) and mobile capture (`local/phase0-mobile.png`) are local generated evidence; rerun browser tests to regenerate them.
 - [Run instructions](../README.md)
 
 Version references: project 0.1.0; A1 Meal schema 0.1; Meal dataset 0.1; policy remains draft 0.1. Dependencies are pinned by uv.lock and frontend/package-lock.json. No model or prompt version exists yet. No Git remote or hosted CI execution exists.

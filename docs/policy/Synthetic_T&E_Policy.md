@@ -9,7 +9,7 @@
 - Effective date: 1 October 2026
 - Current coverage: Air, Meals and Ground Transport
 
-[Product vision](../../Scout_Vision.md) and [architecture](../../Architecture.md) define the current demo. Revision 0.3 adds reviewed Ground Transport rules, the effective date and GBP rounding convention. Existing Air and Meal limits and clause identifiers are unchanged. Abhinav completed policy review on 8 October 2026 and authorized local activation.
+[Product vision](../product/Scout_Vision.md) and [architecture](../architecture/Architecture.md) define the current demo. Revision 0.3 adds reviewed Ground Transport rules, the effective date and GBP rounding convention. Existing Air and Meal limits and clause identifiers are unchanged. Abhinav completed policy review on 8 October 2026 and authorized local activation.
 
 ## 1. Purpose and applicability
 
