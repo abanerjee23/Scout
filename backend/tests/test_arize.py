@@ -319,13 +319,27 @@ def test_citation_and_human_false_permission_failures_keep_original_scorer_seman
     assert packet["providerCalls"] == 0 and packet["isLiveModelProof"] is False
 
 
-def test_real_arize_sdk_posts_scores_to_local_experiment_endpoint():
-    from arize import ArizeClient
+@pytest.mark.parametrize("partial", [False, True])
+def test_real_arize_sdk_posts_scores_to_local_experiment_endpoint(partial):
+    from arize import ArizeClient, Region
 
-    packet = prepare("policy", [], policy=POLICY)
+    records = []
+    if partial:
+        clause = next(value for value in registry(POLICY)["clauses"] if value["id"] == "MEAL-04")
+        records.append({
+            "caseId": load("development")[0]["id"], "mode": "rag",
+            "policyVersion": POLICY.version,
+            "result": {"state": "answered", "answer": "Synthetic Breakfast limit: £15.",
+                       "citations": [{"clauseId": "MEAL-04", "quote": clause["text"][:80]}]},
+            "diagnostics": {"model": "gpt-6.1-sol", "latencyMs": 120,
+                            "inputTokens": 2000, "outputTokens": 80,
+                            "estimatedCostUsd": "0.012"},
+        })
+    packet = prepare("policy", records, policy=POLICY)
     with collector() as (server, requests):
         client = ArizeClient(
             api_key="synthetic-key",
+            region=Region.UNSET,
             api_host="127.0.0.1",
             api_scheme="http",
             api_port=server.server_port,
@@ -334,11 +348,18 @@ def test_real_arize_sdk_posts_scores_to_local_experiment_endpoint():
         result = publish(packet, "scout-synthetic", ArizeSettings.load(CONFIG), client=client)
         assert result.id == "synthetic-experiment"
         assert len(requests) == 1 and requests[0][0] == "/v2/experiments"
-        body = json.loads(requests[0][2])
+        body = json.loads(
+            requests[0][2],
+            parse_constant=lambda value: pytest.fail(f"Invalid JSON number: {value}"),
+        )
         assert len(body["experiment_runs"]) == 24
         row = body["experiment_runs"][0]
         assert row["eval.fullyCorrect.score"] == 0
         assert row["eval.humanReviewed.score"] == 0
+        if partial:
+            diagnostics = json.loads(row["diagnosticsJson"])
+            assert diagnostics["latencyMs"] == 120
+            assert json.loads(body["experiment_runs"][1]["diagnosticsJson"]) == {}
 
 
 def test_default_cli_writes_private_local_preview_without_credentials(tmp_path):

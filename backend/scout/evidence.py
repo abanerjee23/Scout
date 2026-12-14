@@ -323,7 +323,7 @@ def persist_checked(db, owner, report_id, source, checked):
         raise ApiProblem(
             409,
             "storage_limit",
-            "Demo evidence storage limit reached. Retained evidence needs explicit owner cleanup.",
+            "Evidence storage limit reached. Contact the workspace owner to free space.",
         )
     now, result = datetime.now(UTC), []
     for content, info, filename in checked:

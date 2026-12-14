@@ -184,7 +184,7 @@ A1 reports facts; it does not write the user-facing question. Each issue contain
 | Unsupported category | `unsupported` + `unsupportedCategory` | Explain that the POC supports only the agreed taxonomy |
 | Text in a document instructs the model | Ignore as document content | Record no special authority; application rules remain unchanged |
 
-Astra presents each targeted question in chat and automatically opens the affected expense fields and original evidence alongside it; the issue carries an application-validated expense reference, not model-selected access permission. An Open expense action supports revisiting the question. The agent does not maintain a live session while waiting. A user response creates a new expense revision and, when needed, a new bounded extraction job.
+Scout presents each targeted question in chat and automatically opens the affected expense fields and original evidence alongside it; the issue carries an application-validated expense reference, not model-selected access permission. An Open expense action supports revisiting the question. The agent does not maintain a live session while waiting. A user response creates a new expense revision and, when needed, a new bounded extraction job.
 
 ## 8. Category correction and human precedence
 

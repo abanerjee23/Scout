@@ -79,3 +79,30 @@ A3 remains disabled until `POLICY_QA_ENABLED=true`, the approved policy and exis
 
 
 Use `.env.example` for the complete private runtime field list without overwriting existing configuration. The current implementation pins `gpt-6.1-sol` with explicit medium reasoning. Price floors and conservative reservations are $2/M input and $10/M output; the 200,000-input cap stays below the documented large-context pricing boundary. The owner-approved local test setup uses a 60,000-input envelope, 4,000-output limit, 25-second timeout, 30 global calls and 10 per session under US$5 total. Reservations are $0.16 per attempt, at most $4.80 for 30; they are guards, not measured spend. Embeddings, receipt extraction, policy answers and uncertain failed calls share the persistent ceiling. Do not reset counters or enable execution outside controlled live validation. APPROVED_API_TOKEN is independent of the persona cookie; never put it in the frontend or shared request examples. Local policy approval flags are true following owner review. [Selected model reference](https://developers.openai.com/api/docs/models/gpt-6.1-sol).
+
+
+## Workbench review runtime (8 October)
+
+The owner supplied the CFIN frontend reference. [Design mapping](FRONTEND_DESIGN.md) and [review evidence](../validation/WORKBENCH_REVIEW.md) describe the current local changes. Upgrade through `0009_manager_policy`; it retains existing employee guidance and adds separate manager guidance tied to submitted snapshots.
+
+The packaged workbench is currently served at `http://localhost:8000`, preserving the local Gmail callback origin. To run that same mode after building:
+
+```sh
+uv run --frozen --env-file .env env APP_ORIGIN=http://localhost:8000 SESSION_COOKIE_SECURE=false SCOUT_STATIC_DIR=frontend/dist A1_ENABLED=false POLICY_QA_ENABLED=false ARIZE_ENABLED=false uvicorn scout:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+uv run --frozen --env-file .env env APP_ORIGIN=http://localhost:8000 A1_ENABLED=false ARIZE_ENABLED=false python -m scout.worker
+```
+
+Run the API and worker in separate terminals. Model calls stay disabled under the existing US$5 ceiling; do not reset the shared budget. Node 22 is installed at `/opt/homebrew/opt/node@22/bin`; prepend it to `PATH` when the shell otherwise selects Node 18. Browser tests explicitly disable live Gmail/model settings and use disposable schemas, even when private local credentials are configured.
+
+
+## Scout dictation and conversations
+
+Apply `uv run --frozen --env-file .env alembic upgrade head` (currently `0011_policy_chats`) before restarting the API. Build with Node 22: `npm run build --prefix frontend`. Keep `ELEVENLABS_API_KEY` in the server environment only; no `VITE_` key is needed. The existing local API command picks it up on restart.
+
+The microphone captures only on user request, using AudioWorklet over HTTPS or localhost. It creates mono 16-bit 16 kHz WAV, stops after 60 seconds, and sends it to the authenticated, CSRF-protected `/api/voice/transcriptions` endpoint. The server checks actual bytes, decoded duration and format before calling ElevenLabs `scribe_v2`. The API has a 30-second provider timeout and does not retry uncertain paid calls. Stop returns text to the draft; cancellation, navigation and unmount stop tracks. The app stores no audio or transcription in its voice table; provider retention follows the ElevenLabs account settings. Logs contain outcome, duration and latency only.
+
+Default voice limits are 1,200 seconds globally and 300 seconds per session per UTC day (`VOICE_DAILY_SECONDS`, `VOICE_SESSION_SECONDS`), plus 120 global / 30 session requests. Both reservations commit before the provider call and survive restarts; failures retain the reservation. Set a seconds limit to zero to stop paid dictation. These limits do not guarantee availability under a provider's free quota.
+
+Policy-only chats use the existing approved-policy retrieval and answer worker, with the same citation validation and shared OpenAI budget as report-bound questions. They are owned by the session and listed separately in Past Chats. This does not add tenant administration or production authentication. The existing local OpenAI reservation is at 30 calls / $4.98; its limit was not raised or reset. With current local `A1_ENABLED=false` and `POLICY_QA_ENABLED=false`, source browsing works but live policy answers and new receipt extraction remain disabled.
+
+Validation on 8 October: live Scribe transcribed the generated English sentence “Can I claim dinner during a business trip?” exactly. The first clip used an unsuitable default system voice and yielded an incorrect transcript; an explicit English voice resolved the fixture issue. This verifies connectivity and one short utterance, not a broad speech-quality evaluation. Browser tests cover record/stop/edit, cancel, navigation cleanup and denied microphone access using a fake microphone; backend tests mock provider failures and verify quotas, CSRF, malformed/oversized audio and conversation isolation.

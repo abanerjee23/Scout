@@ -26,6 +26,8 @@ from scout.meal_policy import MealPolicy
 from scout.policy_questions import router as policy_question_router
 from scout.policy_registry import router as policy_router
 from scout.review import router as review_router
+from scout.voice import MAX_BYTES as MAX_AUDIO_BYTES
+from scout.voice import router as voice_router
 
 
 def create_app(test_config: dict | None = None) -> FastAPI:
@@ -47,6 +49,9 @@ def create_app(test_config: dict | None = None) -> FastAPI:
     app = FastAPI(title="Scout", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.settings, app.state.engine = settings, engine
     values = {**os.environ, **(test_config or {})}
+    app.state.elevenlabs_key = values.get("ELEVENLABS_API_KEY", "").strip()
+    app.state.voice_daily_seconds = max(0, int(values.get("VOICE_DAILY_SECONDS", "1200")))
+    app.state.voice_session_seconds = max(0, int(values.get("VOICE_SESSION_SECONDS", "300")))
     app.state.a1_settings = A1Settings.load(values)
     app.state.policy_qa_enabled = values.get("POLICY_QA_ENABLED") == "true"
     downstream = values.get("APPROVED_API_TOKEN")
@@ -173,13 +178,22 @@ def create_app(test_config: dict | None = None) -> FastAPI:
                 and request.url.path.startswith("/api/reports/")
                 and request.url.path.endswith("/evidence")
             )
-            expected_type = "multipart/form-data" if upload else "application/json"
+            voice = request.method == "POST" and request.url.path == "/api/voice/transcriptions"
+            expected_type = (
+                "audio/wav" if voice else "multipart/form-data" if upload else "application/json"
+            )
             if request.headers.get("content-type", "").split(";")[0] != expected_type:
                 return JSONResponse(
                     {
                         "error": {
-                            "code": "multipart_required" if upload else "json_required",
-                            "message": "Multipart form data is required."
+                            "code": "audio_required"
+                            if voice
+                            else "multipart_required"
+                            if upload
+                            else "json_required",
+                            "message": "Record audio using the microphone."
+                            if voice
+                            else "Multipart form data is required."
                             if upload
                             else "JSON is required.",
                         }
@@ -187,7 +201,9 @@ def create_app(test_config: dict | None = None) -> FastAPI:
                     status_code=415,
                 )
             length = request.headers.get("content-length", "")
-            if not length.isdigit() or int(length) > (MAX_REQUEST_BYTES if upload else 16 * 1024):
+            if not length.isdigit() or int(length) > (
+                MAX_AUDIO_BYTES if voice else MAX_REQUEST_BYTES if upload else 16 * 1024
+            ):
                 return JSONResponse(
                     {
                         "error": {
@@ -199,6 +215,7 @@ def create_app(test_config: dict | None = None) -> FastAPI:
                 )
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
+        response.headers["Permissions-Policy"] = "microphone=(self), camera=()"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = (
             "no-referrer"
@@ -214,6 +231,7 @@ def create_app(test_config: dict | None = None) -> FastAPI:
     app.include_router(policy_router)
     app.include_router(policy_question_router)
     app.include_router(review_router)
+    app.include_router(voice_router)
     static = os.environ.get("SCOUT_STATIC_DIR") or os.environ.get("UNLOOP_STATIC_DIR")
     if static:
         root = Path(static).resolve()

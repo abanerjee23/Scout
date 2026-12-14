@@ -1,0 +1,9 @@
+SYNTHETIC TAXI RECEIPT
+Demo Cab
+Receipt date: 2026-10-01
+BUSINESS TAXI: journey to a client workshop
+Fare: GBP 35.00
+Cancellation / penalty charge: GBP 5.00
+FINAL TOTAL: GBP 40.00
+Route: not listed
+VAT: not stated

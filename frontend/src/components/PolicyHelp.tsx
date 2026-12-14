@@ -1,34 +1,61 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, type DemoSession, type Report } from '../api';
+import { useEffect, useRef, useState } from 'react';
+import { api, policyDisplayText, policyVersionLabel, type DemoSession, type Report } from '../api';
 
-type Question = { id: string; state: string; question: string; policyVersion: string; expenseId: string | null; failureCode: string | null; message: string | null; result: { state: string; answer: string; citations: { clauseId: string; quote: string }[]; passages: { id: string; title: string; text: string }[] } | null };
-export default function PolicyHelp({ report, session }: { report: Report; session: DemoSession }) {
-  const [question, setQuestion] = useState(''), [expenseId, setExpenseId] = useState<string | null>(null);
+export type Question = { id: string; state: string; question: string; policyVersion: string; expenseId: string | null; failureCode: string | null; message: string | null; result: { state: string; answer: string; citations: { clauseId: string; quote: string }[]; passages: { id: string; title: string; text: string }[] } | null };
+export function usePolicyConversation(session: DemoSession, reportId?: string, selectedLineId: string | null = null) {
+  const [conversationId] = useState(() => { const id = new URLSearchParams(window.location.search).get('chat'); return id && /^[0-9a-f-]{36}$/i.test(id) ? id : crypto.randomUUID(); });
+  const [hasAsked, setHasAsked] = useState(false);
+  const [expenseId, setExpenseId] = useState<string | null>(null);
   const [rows, setRows] = useState<Question[]>([]), [error, setError] = useState(''), [busy, setBusy] = useState(false), [refresh, setRefresh] = useState(0);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const pending = useRef<{ fingerprint: string; id: string } | null>(null);
+  const path = reportId ? `/reports/${reportId}/policy-questions` : '/policy-questions';
+  const readPath = reportId ? path : `${path}?conversationId=${conversationId}`;
+  const scope = useRef(path); scope.current = path;
   useEffect(() => {
-    function opened(event: Event) { const value = (event as CustomEvent).detail; if (value.reportId === report.id) setExpenseId(value.expenseId); }
-    window.addEventListener('scout-open-expense', opened); return () => window.removeEventListener('scout-open-expense', opened);
-  }, [report.id]);
+    setRows([]); setExpenseId(null); setError('');
+    function opened(event: Event) { const value = (event as CustomEvent).detail; if (value.reportId === reportId) setExpenseId(value.expenseId); }
+    const events = ['scout-open-expense', 'scout-expense-selected', 'scout-expense-question']; events.forEach(name => window.addEventListener(name, opened)); return () => events.forEach(name => window.removeEventListener(name, opened));
+  }, [reportId]);
   useEffect(() => {
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout>;
     async function read() {
-      try { const data = await api<{ questions: Question[] }>(`/reports/${report.id}/policy-questions`, { signal: controller.signal }); if (controller.signal.aborted) return; setRows(data.questions); if (data.questions.some(value => ['queued', 'processing'].includes(value.state))) timer = setTimeout(() => void read(), 1500); }
-      catch (value) { if (!controller.signal.aborted) setError(value instanceof Error ? value.message : 'Saved guidance unavailable.'); }
+      try { const data = await api<{ questions: Question[] }>(readPath, { signal: controller.signal }); if (controller.signal.aborted) return; setRows(data.questions); setError(''); if (data.questions.some(value => ['queued', 'processing'].includes(value.state))) timer = setTimeout(() => void read(), 1500); }
+      catch (value) { if (!controller.signal.aborted) { setError(value instanceof Error ? value.message : 'Saved guidance unavailable.'); timer = setTimeout(() => void read(), 5000); } }
     }
     void read(); return () => { controller.abort(); clearTimeout(timer); };
-  }, [report.id, refresh]);
-  async function ask(event: FormEvent) {
-    event.preventDefault(); if (!question.trim() || busy) return;
-    setBusy(true); setError(''); const fingerprint = JSON.stringify([question.trim(), expenseId]);
+  }, [readPath, refresh]);
+  async function ask(question: string) {
+    if (!question.trim() || busy) return false;
+    setHasAsked(true); setBusy(true); setError(''); const fingerprint = JSON.stringify([path, question.trim(), expenseId, selectedLineId]);
     if (pending.current?.fingerprint !== fingerprint) pending.current = { fingerprint, id: crypto.randomUUID() };
-    try { await api(`/reports/${report.id}/policy-questions`, { method: 'POST', csrf: session.csrfToken, body: { requestId: pending.current.id, question: question.trim(), expenseId } }); pending.current = null; setQuestion(''); setRefresh(value => value + 1); }
-    catch (value) { setError(value instanceof Error ? value.message : 'Guidance unavailable. Inspect the policy sources and retry.'); }
-    finally { setBusy(false); }
+    try {
+      await api(path, { method: 'POST', csrf: session.csrfToken, body: { conversationId: reportId ? null : conversationId, requestId: pending.current.id, question: question.trim(), expenseId: session.persona === 'employee' ? expenseId : null, submittedLineId: session.persona === 'manager' ? selectedLineId : null } });
+      if (!mounted.current || scope.current !== path) return false;
+      if (!reportId) window.history.replaceState({}, '', `?chat=${conversationId}`);
+      pending.current = null; setRefresh(value => value + 1); return true;
+    } catch (value) { if (mounted.current && scope.current === path) setError(value instanceof Error ? value.message : 'Guidance unavailable. Inspect the policy sources and retry.'); return false; }
+    finally { if (mounted.current) setBusy(false); }
   }
-  return <section className="w-evidence" aria-label="Policy help"><h3>Ask about policy</h3><p>Answers explain approved sources. They cannot change facts, claim amounts or approval decisions.</p>
-    <form onSubmit={event => void ask(event)}><label htmlFor="policy-question">Your policy question</label><textarea id="policy-question" maxLength={800} value={question} onChange={event => setQuestion(event.target.value)} disabled={busy}/>{expenseId && <p>Linked to the expense opened from Scout. <button type="button" onClick={() => setExpenseId(null)}>Ask about the report instead</button></p>}<button disabled={busy || !question.trim()}>{busy ? 'Saving question…' : 'Ask policy'}</button></form>
-    {error && <p role="alert">{error}</p>}
-    {rows.map(value => <article key={value.id}><h4>{value.question}</h4><p className="w-muted">{value.policyVersion} · {value.state}</p>{value.expenseId && <button onClick={() => window.dispatchEvent(new CustomEvent('scout-open-expense', { detail: { reportId: report.id, expenseId: value.expenseId } }))}>Open linked expense</button>}{value.result ? <><p>{value.result.answer.replace(/\bunloop\b/gi, 'Scout')}</p>{value.result.citations.map((citation, index) => <details key={index}><summary>{citation.clauseId} · inspect passage</summary><blockquote>{citation.quote.replace(/\bunloop\b/gi, 'Scout')}</blockquote><p style={{ whiteSpace: 'pre-wrap' }}>{value.result?.passages.find(source => source.id === citation.clauseId)?.text}</p><small>{value.policyVersion}</small></details>)}</> : value.message ? <p>{value.message} {value.failureCode}</p> : <p role="status">Preparing guidance…</p>}</article>)}
+  return { rows, error, busy, hasAsked, expenseId, setExpenseId, ask };
+}
+
+export function PolicyAnswers({ rows, reportId }: { rows: Question[]; reportId?: string }) {
+  return <div className="w-policy-conversation" aria-label="Policy conversation">{rows.map(value => <article key={value.id}>
+    <p className="w-user-message">{value.question}</p><div className="w-scout-message"><small className="w-muted">{policyVersionLabel(value.policyVersion)}</small>
+      {value.expenseId && <button className="w-text-button" onClick={() => window.dispatchEvent(new CustomEvent('scout-open-expense', { detail: { reportId, expenseId: value.expenseId } }))}>View expense</button>}
+      {value.result ? <><p>{policyDisplayText(value.result.answer)}</p>{value.result.citations.length > 0 && <details className="w-citations"><summary>Sources · {value.result.citations.length}</summary>{value.result.citations.map((citation, index) => <div key={index}><strong>{citation.clauseId}</strong><blockquote>{policyDisplayText(citation.quote)}</blockquote><a href={`?view=policy#policy-${citation.clauseId}`}>Read current policy</a></div>)}</details>}</> : value.message ? <p>{policyDisplayText(value.message)}</p> : <p role="status">Checking the policy…</p>}
+      <a className="w-policy-answer-link" href={`?view=policy${value.result?.citations[0] ? `#policy-${value.result.citations[0].clauseId}` : ''}`}>Company policy</a>
+    </div></article>)}</div>;
+}
+
+export default function PolicyHelp({ report, session, selectedLineId = null }: { report: Pick<Report, 'id'>; session: DemoSession; selectedLineId?: string | null }) {
+  const [question, setQuestion] = useState('');
+  const policy = usePolicyConversation(session, report.id, selectedLineId);
+  return <section className="w-evidence" aria-label="Policy help"><h3>Ask about policy</h3>
+    <PolicyAnswers rows={policy.rows} reportId={report.id}/>
+    <form onSubmit={event => { event.preventDefault(); void policy.ask(question).then(sent => { if (sent) setQuestion(''); }); }}><label htmlFor="policy-question">Your policy question</label><textarea placeholder="What does the policy say about…" rows={2} id="policy-question" maxLength={800} value={question} onChange={event => setQuestion(event.target.value)} disabled={policy.busy}/>{session.persona === 'manager' && selectedLineId && <p className="w-muted">Using the selected submitted line.</p>}<button disabled={policy.busy || !question.trim()}>{policy.busy ? 'Sending…' : 'Ask policy'}</button></form>
+    {policy.error && <p role="alert">{policy.error}{policy.hasAsked && <> <a href="?view=policy">Company policy</a></>}</p>}
   </section>;
 }

@@ -48,7 +48,13 @@ def policy_runs(records, cases, source):
             review = record.get("humanReview", {}) if record else {}
             rows.append(
                 {
-                    **(safe_metadata(record.get("diagnostics", {})) if record else {}),
+                    # Optional top-level numeric columns become NaN when the SDK
+                    # constructs a DataFrame for partial runs. Keep absent usage
+                    # absent inside a JSON string rather than inventing zeros.
+                    "diagnosticsJson": json.dumps(
+                        safe_metadata(record.get("diagnostics", {})) if record else {},
+                        sort_keys=True,
+                    ),
                     "caseId": case["id"],
                     "mode": mode,
                     "question": case["question"],

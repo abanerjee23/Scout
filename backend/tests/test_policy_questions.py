@@ -151,6 +151,54 @@ def test_manager_cannot_read_draft_questions_or_trigger_paid_guidance(client, qa
     assert ask(client, qa).status_code == 403
 
 
+def test_manager_guidance_uses_submitted_facts_and_keeps_draft_questions_private(
+    client, postgres, qa
+):
+    from backend.tests.test_review import persona, submit
+
+    assert ask(client, qa).status_code == 202
+    assert run_question_once(postgres[1], TEST_LIMITS, FakeAnswerer(), FakeEmbedder())
+    submitted, _ = submit(client, qa)
+    line = submitted.json()["lines"][0]
+    assert (
+        client.patch(
+            f"/api/expenses/{qa[3]['id']}",
+            headers=qa[1],
+            json={"version": 1, "facts": {"merchant": "Private correction"}, "confirmed": True},
+        ).status_code
+        == 200
+    )
+    persona(client, qa[1], "manager")
+    assert client.get(f"/api/reports/{qa[0]}/policy-questions").json()["questions"] == []
+    body = {
+        "requestId": str(uuid4()),
+        "question": "What is the dinner cap?",
+        "submittedLineId": line["id"],
+        "mode": "fullContext",
+    }
+    route = f"/api/reports/{qa[0]}/policy-questions"
+    response = client.post(route, headers=qa[1], json=body)
+    assert response.status_code == 202, response.text
+    assert client.post(route, headers=qa[1], json=body).json()["id"] == response.json()["id"]
+    fake = FakeAnswerer()
+    assert run_question_once(postgres[1], TEST_LIMITS, fake, FakeEmbedder())
+    assert fake.calls[0]["expenseFacts"]["merchant"] == "Synthetic Kitchen"
+    saved = client.get(route).json()["questions"]
+    assert len(saved) == 1 and saved[0]["state"] == "complete"
+    assert "Private correction" not in str(saved)
+    assert (
+        client.post(
+            route,
+            headers=qa[1],
+            json={**body, "requestId": str(uuid4()), "submittedLineId": str(uuid4())},
+        ).status_code
+        == 404
+    )
+    persona(client, qa[1], "employee")
+    assert client.get(route).json()["questions"][0]["id"] != saved[0]["id"]
+    assert client.post(route, headers=qa[1], json=body).status_code == 409
+
+
 def test_quote_must_be_exact_and_source_must_be_authorized():
     passages = [{"id": "MEAL-04", "text": "Dinner: £50."}]
     with pytest.raises(GuidanceUnavailable):
@@ -181,3 +229,68 @@ def test_old_source_and_index_filter_never_bring_in_unapproved_ground_rules(post
             db.scalar(select(PolicyChunk).where(PolicyChunk.policy_version != TEST_POLICY.version))
             is None
         )
+
+
+def test_general_policy_works_before_report_creation_and_stays_private(client, postgres, qa):
+    from backend.tests.conftest import ORIGIN
+
+    client.cookies.clear()
+    session = client.post("/api/session", headers={"Origin": ORIGIN}, json={}).json()
+    headers = {"Origin": ORIGIN, "X-CSRF-Token": session["csrfToken"]}
+    assert client.get("/api/reports").json() == {"reports": []}
+    body = {"requestId": str(uuid4()), "question": "What is the dinner cap?"}
+    response = client.post("/api/policy-questions", headers=headers, json=body)
+    assert response.status_code == 202, response.text
+    assert response.json()["reportId"] is None
+    assert (
+        client.post("/api/policy-questions", headers=headers, json=body).json()["id"]
+        == response.json()["id"]
+    )
+    fake = FakeAnswerer()
+    assert run_question_once(postgres[1], TEST_LIMITS, fake, FakeEmbedder())
+    saved = client.get("/api/policy-questions").json()["questions"]
+    assert len(saved) == 1 and saved[0]["state"] == "complete"
+    assert fake.calls[0]["expenseFacts"] == {}
+    assert (
+        client.post(
+            "/api/policy-questions", headers=headers, json={**body, "expenseId": qa[3]["id"]}
+        ).status_code
+        == 422
+    )
+    client.cookies.clear()
+    client.post("/api/session", headers={"Origin": ORIGIN}, json={})
+    assert client.get("/api/policy-questions").json() == {"questions": []}
+
+
+def test_general_conversations_filter_and_idempotency_bind_to_chat(client, qa):
+    first_id, second_id = str(uuid4()), str(uuid4())
+    body = {"requestId": str(uuid4()), "question": "Dinner policy?", "conversationId": first_id}
+    assert client.post("/api/policy-questions", headers=qa[1], json=body).status_code == 202
+    assert (
+        client.post(
+            "/api/policy-questions", headers=qa[1], json={**body, "conversationId": second_id}
+        ).status_code
+        == 409
+    )
+    assert (
+        client.post(
+            "/api/policy-questions",
+            headers=qa[1],
+            json={
+                **body,
+                "requestId": str(uuid4()),
+                "conversationId": second_id,
+                "question": "Air policy?",
+            },
+        ).status_code
+        == 202
+    )
+    assert [
+        row["question"]
+        for row in client.get(f"/api/policy-questions?conversationId={first_id}").json()[
+            "questions"
+        ]
+    ] == ["Dinner policy?"]
+    chats = client.get("/api/policy-conversations").json()["conversations"]
+    assert {row["id"] for row in chats} == {first_id, second_id}
+    assert client.get(f"/api/policy-questions?conversationId={uuid4()}").json() == {"questions": []}

@@ -18,7 +18,14 @@ from scout.contracts import StrictModel
 from scout.evidence import own_report
 from scout.expenses import own_expense
 from scout.extraction import MODEL, REASONING_EFFORT, ExtractionFailure
-from scout.models import DemoSession, Expense, MealPolicyVersion, PolicyQuestion
+from scout.models import (
+    DemoSession,
+    Expense,
+    MealPolicyVersion,
+    PolicyQuestion,
+    Submission,
+    SubmittedLine,
+)
 from scout.observability import observe
 from scout.policy_index import (
     GuidanceUnavailable,
@@ -131,15 +138,19 @@ class AgentsPolicyAnswerer:
 class QuestionInput(StrictModel):
     requestId: UUID = Field(strict=False)
     question: str = Field(min_length=1, max_length=800)
+    conversationId: UUID | None = Field(default=None, strict=False)
     expenseId: UUID | None = Field(default=None, strict=False)
+    submittedLineId: UUID | None = Field(default=None, strict=False)
     mode: Literal["rag", "fullContext"] = "rag"
 
 
 def view(item):
     return {
         "id": str(item.id),
-        "reportId": str(item.report_id),
+        "reportId": str(item.report_id) if item.report_id else None,
+        "conversationId": str(item.conversation_id) if item.conversation_id else None,
         "expenseId": str(item.expense_id) if item.expense_id else None,
+        "submittedLineId": str(item.submitted_line_id) if item.submitted_line_id else None,
         "expenseRevisionId": str(item.expense_revision_id) if item.expense_revision_id else None,
         "question": item.question,
         "state": item.state,
@@ -153,9 +164,37 @@ def view(item):
     }
 
 
+def guidance_report(db, owner, report_id):
+    if owner.active_persona == "employee":
+        own_report(db, owner, report_id)
+    elif not db.scalar(
+        select(Submission.id)
+        .where(Submission.session_id == owner.id, Submission.report_id == report_id)
+        .limit(1)
+    ):
+        raise ApiProblem(403, "submitted_report_required", "Select a submitted report.")
+
+
 @router.post("/reports/{report_id}/policy-questions", status_code=202)
 def ask(report_id: UUID, body: QuestionInput, request: Request, db: Db, owner: MutationOwner):
-    own_report(db, owner, report_id)
+    return enqueue_question(report_id, body, request, db, owner)
+
+
+@router.post("/policy-questions", status_code=202)
+def ask_general(body: QuestionInput, request: Request, db: Db, owner: MutationOwner):
+    if owner.active_persona != "employee" or body.expenseId or body.submittedLineId:
+        raise ApiProblem(
+            422, "report_context_required", "Use the selected report for expense guidance."
+        )
+    return enqueue_question(None, body, request, db, owner)
+
+
+def enqueue_question(report_id, body, request, db, owner):
+    conversation_id = (body.conversationId or body.requestId) if report_id is None else None
+    if report_id is not None and body.conversationId is not None:
+        raise ApiProblem(422, "report_context_required", "Use this report conversation.")
+    if report_id is not None:
+        guidance_report(db, owner, report_id)
     existing = db.scalar(
         select(PolicyQuestion).where(
             PolicyQuestion.session_id == owner.id, PolicyQuestion.request_id == body.requestId
@@ -164,9 +203,12 @@ def ask(report_id: UUID, body: QuestionInput, request: Request, db: Db, owner: M
     if existing:
         if (
             existing.report_id != report_id
+            or existing.conversation_id != conversation_id
             or existing.question != body.question.strip()
             or existing.expense_id != body.expenseId
             or existing.mode != body.mode
+            or existing.persona != owner.active_persona
+            or existing.submitted_line_id != body.submittedLineId
         ):
             raise ApiProblem(409, "request_conflict", "Use a new request for a changed question.")
         return view(existing)
@@ -174,8 +216,7 @@ def ask(report_id: UUID, body: QuestionInput, request: Request, db: Db, owner: M
         raise ApiProblem(
             503,
             "guidance_unavailable",
-            "Policy answers await privately configured, approved provider budgets. "
-            "You can inspect policy sources.",
+            "Policy answers are unavailable. You can still read the company policy.",
         )
     if request.app.state.meal_policy is None:
         raise ApiProblem(503, "policy_inactive", "Policy source awaits owner approval.")
@@ -190,11 +231,35 @@ def ask(report_id: UUID, body: QuestionInput, request: Request, db: Db, owner: M
         >= 50
     ):
         raise ApiProblem(409, "question_limit", "This session supports 50 policy questions.")
-    expense = own_expense(db, owner, body.expenseId) if body.expenseId else None
+    line = None
+    if owner.active_persona == "manager":
+        if body.expenseId and not body.submittedLineId:
+            raise ApiProblem(422, "submitted_line_required", "Select the submitted line version.")
+        if body.submittedLineId:
+            line = db.scalar(
+                select(SubmittedLine)
+                .join(Submission)
+                .where(
+                    SubmittedLine.id == body.submittedLineId,
+                    SubmittedLine.session_id == owner.id,
+                    Submission.report_id == report_id,
+                )
+            )
+            if line is None or body.expenseId and body.expenseId != line.expense_id:
+                raise ApiProblem(404, "not_found", "Submitted line not found.")
+    elif body.submittedLineId:
+        raise ApiProblem(422, "employee_context_required", "Select your saved expense.")
+    expense = (
+        own_expense(db, owner, body.expenseId)
+        if body.expenseId and owner.active_persona == "employee"
+        else None
+    )
     if expense and expense.report_id != report_id:
         raise ApiProblem(404, "not_found", "Expense not found in this report.")
     version = (
-        expense.calculation["policyVersion"]
+        line.snapshot["calculation"]["policyVersion"]
+        if line
+        else expense.calculation["policyVersion"]
         if expense and expense.calculation
         else request.app.state.meal_policy.version
     )
@@ -209,7 +274,10 @@ def ask(report_id: UUID, body: QuestionInput, request: Request, db: Db, owner: M
         )
     item = PolicyQuestion(
         session_id=owner.id,
+        persona=owner.active_persona,
+        submitted_line_id=line.id if line else None,
         report_id=report_id,
+        conversation_id=conversation_id,
         expense_id=expense.id if expense else None,
         expense_revision_id=expense.revision_id if expense else None,
         request_id=body.requestId,
@@ -225,12 +293,51 @@ def ask(report_id: UUID, body: QuestionInput, request: Request, db: Db, owner: M
     return view(item)
 
 
-@router.get("/reports/{report_id}/policy-questions")
-def questions(report_id: UUID, db: Db, owner: Owner):
-    own_report(db, owner, report_id)
+@router.get("/policy-questions")
+def general_questions(db: Db, owner: Owner, conversationId: UUID | None = None):
     rows = db.scalars(
         select(PolicyQuestion)
-        .where(PolicyQuestion.report_id == report_id, PolicyQuestion.session_id == owner.id)
+        .where(
+            PolicyQuestion.report_id.is_(None),
+            *([PolicyQuestion.conversation_id == conversationId] if conversationId else []),
+            PolicyQuestion.session_id == owner.id,
+            PolicyQuestion.persona == owner.active_persona,
+        )
+        .order_by(PolicyQuestion.created_at)
+    ).all()
+    return {"questions": [view(value) for value in rows]}
+
+
+@router.get("/policy-conversations")
+def policy_conversations(db: Db, owner: Owner):
+    rows = db.scalars(
+        select(PolicyQuestion)
+        .where(
+            PolicyQuestion.session_id == owner.id,
+            PolicyQuestion.report_id.is_(None),
+            PolicyQuestion.persona == owner.active_persona,
+        )
+        .order_by(PolicyQuestion.created_at)
+    ).all()
+    conversations = {}
+    for row in rows:
+        key = str(row.conversation_id)
+        if key not in conversations:
+            conversations[key] = {"id": key, "name": row.question[:80]}
+        conversations[key]["createdAt"] = row.created_at.isoformat()
+    return {"conversations": list(reversed(list(conversations.values())))}
+
+
+@router.get("/reports/{report_id}/policy-questions")
+def questions(report_id: UUID, db: Db, owner: Owner):
+    guidance_report(db, owner, report_id)
+    rows = db.scalars(
+        select(PolicyQuestion)
+        .where(
+            PolicyQuestion.report_id == report_id,
+            PolicyQuestion.session_id == owner.id,
+            PolicyQuestion.persona == owner.active_persona,
+        )
         .order_by(PolicyQuestion.created_at)
     ).all()
     return {"questions": [view(value) for value in rows]}
@@ -256,12 +363,20 @@ def authority(db, id, token, *, lock=False):
         or item.lease_token != token
         or item.lease_until <= datetime.now(UTC)
         or owner.expires_at <= datetime.now(UTC)
-        or owner.active_persona != "employee"
+        or owner.active_persona != item.persona
         or expense
         and expense.revision_id != item.expense_revision_id
     ):
         raise GuidanceUnavailable("stale_question")
-    return item, owner, expense
+    if item.persona == "manager":
+        guidance_report(db, owner, item.report_id)
+        line = db.get(SubmittedLine, item.submitted_line_id) if item.submitted_line_id else None
+        if line and line.session_id != owner.id:
+            raise GuidanceUnavailable("stale_question")
+        facts = line.snapshot["facts"] if line else {}
+    else:
+        facts = expense.facts if expense else {}
+    return item, owner, facts
 
 
 def run_question_once(engine, settings, answerer=None, embedder=None):
@@ -291,10 +406,10 @@ def run_question_once(engine, settings, answerer=None, embedder=None):
     result, failure, diagnostics = None, None, None
     try:
         with Session(engine) as db, db.begin():
-            item, owner, expense = authority(db, id, token, lock=True)
+            item, owner, context = authority(db, id, token, lock=True)
             source = db.get(MealPolicyVersion, item.policy_version).facts["source"]
             question, mode = item.question, item.mode
-            facts = dict(expense.facts) if expense else {}
+            facts = dict(context)
             if mode == "rag":
                 extension_schema(db)
                 if not index_complete(db, source):

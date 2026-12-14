@@ -31,6 +31,7 @@ from scout.models import (
     ExpenseJob,
     ExpenseRevision,
     ExtractionSuggestion,
+    Report,
 )
 from scout.policy_registry import explain
 
@@ -405,7 +406,7 @@ def view(db, item):
 
 @router.post("/reports/{report_id}/expenses", status_code=201)
 def create_expense(report_id: UUID, body: SelectedReceipt, db: Db, owner: MutationOwner):
-    own_report(db, owner, report_id)
+    report = own_report(db, owner, report_id)
     document = db.scalar(
         select(Document)
         .join(EvidenceLink, EvidenceLink.document_id == Document.id)
@@ -444,6 +445,9 @@ def create_expense(report_id: UUID, body: SelectedReceipt, db: Db, owner: Mutati
     db.flush()
     snapshot(db, item)
     enqueue(db, item, "extract")
+    if report.status == "approved":
+        report.status = "partially_approved"
+        report.version += 1
     return {"expense": view(db, item), "reused": False}
 
 
@@ -466,7 +470,7 @@ def list_expenses(report_id: UUID, db: Db, owner: Owner):
     return {
         "expenses": [view(db, row) for row in rows],
         "preparedClaimGbp": str(total),
-        "label": "Prepared draft total; not submitted or approved",
+        "label": "Prepared claim total; approval is recorded separately",
     }
 
 
@@ -575,6 +579,10 @@ def edit_expense(id: UUID, body: ExpenseCommand, db: Db, owner: MutationOwner):
     else:
         enqueue(db, item, "calculate")
     refresh_conflicts(db, owner.id, [previous_slot, meal_slot(item)])
+    report = db.get(Report, item.report_id)
+    if report.status == "approved" and item.state not in {"approved", "excluded"}:
+        report.status = "partially_approved"
+        report.version += 1
     return view(db, item)
 
 

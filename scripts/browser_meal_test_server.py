@@ -45,6 +45,10 @@ def main():
                 "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                 "APP_ORIGIN": "http://127.0.0.1:5174",
                 "SESSION_COOKIE_SECURE": "false",
+                "GOOGLE_CLIENT_ID": "",
+                "A1_ENABLED": "false",
+                "ELEVENLABS_API_KEY": "",
+                "POLICY_QA_ENABLED": "false",
             }
         )
         app.state.a1_settings = TEST_LIMITS

@@ -10,6 +10,7 @@ export default function SubmissionPanel({ report, session, refresh, onChanged }:
   const [status, setStatus] = useState<Status | null>(null), [discussions, setDiscussions] = useState<Discussion[]>([]), [replies, setReplies] = useState<Record<string, string>>({});
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [reload, setReload] = useState(0);
   const requestId = useRef('');
+  useEffect(() => { setPreview(null); setConfirmed(false); setChosen([]); }, [refresh]);
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([api<Status>(`/reports/${report.id}/submissions`, { signal: controller.signal }), api<{ lines: Discussion[] }>(`/reports/${report.id}/review-questions`, { signal: controller.signal })]).then(([value, questions]) => { if (!controller.signal.aborted) { setStatus(value); setDiscussions(questions.lines); } }).catch(value => { if (!controller.signal.aborted) setError(value instanceof Error ? value.message : 'Review status unavailable.'); });

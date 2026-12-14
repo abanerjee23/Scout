@@ -101,6 +101,31 @@ def test_submit_preview_exact_snapshot_and_both_inboxes(client, postgres, prepar
     assert client.get(f"/api/expenses/{prepared[3]['id']}").status_code == 403
 
 
+@pytest.mark.parametrize("hold", [False, True])
+def test_unchanged_submission_cannot_replace_pending_or_held_review(client, prepared, hold):
+    response, _ = submit(client, prepared)
+    line = response.json()["lines"][0]
+    persona(client, prepared[1], "manager")
+    if hold:
+        assert client.post(
+            f"/api/review/lines/{line['id']}/decisions",
+            headers=prepared[1],
+            json={"requestId": str(uuid4()), "version": 1, "action": "question",
+                  "message": "Please explain this receipt."},
+        ).status_code == 200
+    persona(client, prepared[1], "employee")
+    value = preview(client, prepared)
+    assert value["eligibleLines"] == []
+    assert value["blockedLines"] == []  # Already submitted is not a private draft blocker.
+    response, _ = submit(client, prepared, ids=[prepared[3]["id"]])
+    assert response.status_code == 409
+    persona(client, prepared[1], "manager")
+    saved = manager_report(client)["submissions"]
+    assert len(saved) == 1
+    assert saved[0]["lines"][0]["state"] == ("held" if hold else "pending")
+    assert len(saved[0]["lines"][0]["questions"]) == (1 if hold else 0)
+
+
 def test_material_edit_rejects_old_submission_without_disclosing_new_facts(
     client, postgres, prepared
 ):
@@ -541,11 +566,35 @@ def test_schema_downgrade_refuses_to_discard_submission_history(client, postgres
 
     response, _ = submit(client, prepared)
     assert response.status_code == 201
-    with postgres[1].begin() as connection:
-        config = migration_config(connection)
-        with pytest.raises(RuntimeError, match="preserve immutable review history"):
+    with pytest.raises(RuntimeError, match="preserve immutable review history"):
+        with postgres[1].begin() as connection:
+            config = migration_config(connection)
             command.downgrade(config, "0007_phase4_policy")
     assert (
         client.get(f"/api/reports/{prepared[0]}/submissions").json()["submissions"][0]["id"]
         == response.json()["id"]
     )
+
+
+def test_new_draft_line_reopens_approved_report_without_changing_release(
+    client, postgres, prepared
+):
+    response, _ = submit(client, prepared)
+    persona(client, prepared[1], "manager")
+    released, _ = release(client, prepared, response.json()["lines"])
+    original = released.json()
+    persona(client, prepared[1], "employee")
+    route = f"/api/reports/{prepared[0]}"
+    assert client.get(route).json()["status"] == "approved"
+    raw = BytesIO()
+    Image.new("RGB", (8, 8), (18, 26, 54)).save(raw, format="PNG")
+    document = upload(client, prepared[0], prepared[1], content=raw.getvalue()).json()[
+        "documents"
+    ][0]["id"]
+    assert run_once(postgres[1])
+    assert client.post(
+        route + "/expenses", headers=prepared[1], json={"documentId": document}
+    ).status_code == 201
+    assert client.get(route).json()["status"] == "partially_approved"
+    persona(client, prepared[1], "manager")
+    assert manager_report(client)["releases"] == [original]

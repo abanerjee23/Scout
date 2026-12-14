@@ -12,7 +12,7 @@ This is the product source of truth. [Architecture](Architecture.md) defines sys
 
 Employees preparing business travel expenses spend time locating receipts, re-entering their contents, interpreting policy and explaining disputed expenses. Managers need sufficient evidence to approve eligible claims without making an unrelated issue block everything.
 
-Scout connects three jobs: prepare a report from evidence, understand policy within the report, and resolve line-specific questions while eligible claims progress. Astra is the assistant throughout the interface. The employee is accountable for review and submission; the manager decides approval.
+Scout connects three jobs: prepare a report from evidence, understand policy within the report, and resolve line-specific questions while eligible claims progress. Scout is the assistant throughout the interface. The employee is accountable for review and submission; the manager decides approval.
 
 Abhinav's recalled Concur experience—an 18-line report taking approximately 60–90 minutes including receipt sourcing—is directional problem evidence, not a controlled benchmark. It included accommodation, which is outside this POC. Measure savings using matched tasks for supported categories, separately reporting active work and system waiting time. Commercial demand remains a hypothesis requiring user research and adoption evidence.
 
@@ -20,15 +20,15 @@ Abhinav's recalled Concur experience—an 18-line report taking approximately 60
 
 | Area | Current direction |
 |---|---|
-| Start a report | Describe the trip in chat; Astra proposes a name, date range and business purpose; employee confirms |
+| Start a report | Describe the trip in chat; Scout proposes a name, date range and business purpose; employee confirms |
 | Manager details | Omitted from creation; a predefined demo manager receives submitted lines |
 | Personas | Employee/Manager toggle at the top; no app login/logout |
 | Receipt sourcing | Optional Gmail connection and manual uploads; the employee chooses either or both |
 | Upload locations | Chat and report workspace, using one evidence pipeline; JPEG, PNG and PDF |
-| Clarification | Astra asks in chat and automatically opens the relevant expense and evidence beside it |
+| Clarification | Scout asks in chat and automatically opens the relevant expense and evidence beside it |
 | Progression | Employee controls what is submitted before review; manager controls partial approval after submission |
 | Inboxes | In-app employee and manager inboxes record submission, questions, responses and approval outcomes |
-| Human control | Astra prepares; employee explicitly submits; manager explicitly approves |
+| Human control | Scout prepares; employee explicitly submits; manager explicitly approves |
 | Corrections | Preserve corrected values and revisions; learning, training, memory and automatic correction-to-eval ingestion are out of scope |
 | Hosting | Railway web service and worker, with Supabase PostgreSQL |
 
@@ -38,7 +38,7 @@ The toggle is a demo interaction. It is not a production role model. An isolated
 
 ### Start and confirm
 
-The landing experience is Astra chat, with the persona toggle and inbox entry visible. For example: “Prepare my London expense report for 1–4 October 2026.” Astra proposes the report header and asks only for missing or ambiguous details. Nothing is submitted by this conversation. Manager email is not a required field.
+The landing experience is Scout chat, with the persona toggle and inbox entry visible. For example: “Prepare my London expense report for 1–4 October 2026.” Scout proposes the report header and asks only for missing or ambiguous details. Nothing is submitted by this conversation. Manager email is not a required field.
 
 The report remains visible beside chat, with expense lines and totals. Selecting a line opens its editable facts and original evidence. On narrow screens use a focused expense view with an obvious return to the same question and chat context; avoid clipped side-by-side panels.
 
@@ -48,21 +48,21 @@ The employee can connect Gmail, upload files or combine both. Gmail connection p
 
 Use the existing GCP setup associated with **aban.hackathon@gmail.com** for the demo. Its existing configuration and hackathon implementation are starting assets, not proof that this Python application's callback or Railway scan works. Show the connected account so the user knows which mailbox will be searched.
 
-Astra confirms the search window and imports relevant supported receipt attachments. Email arrival dates can differ from transaction or travel dates; describe any booking lookback and validate the expense dates independently. Retain source provenance and let users inspect candidates rather than silently exclude ambiguous matches. Body-only receipts and documents outside scan limits need clear manual-upload guidance. We do not claim to find every receipt.
+Scout confirms the search window and imports relevant supported receipt attachments. Email arrival dates can differ from transaction or travel dates; describe any booking lookback and validate the expense dates independently. Retain source provenance and let users inspect candidates rather than silently exclude ambiguous matches. Body-only receipts and documents outside scan limits need clear manual-upload guidance. We do not claim to find every receipt.
 
 Chat and workspace uploads reach the same validation, storage, deduplication and processing pipeline as Gmail documents. Retain original evidence and association with each expense. A confirmation may support an Air expense but does not replace a required receipt/invoice.
 
 ### Prepare and clarify
 
-Astra extracts evidence-supported facts and suggests the category. Required absent, unreadable or conflicting facts remain unresolved. VAT stays blank when not explicitly stated and does not itself block progress. The employee can correct facts, categories and subcategories; corrected values survive later runs.
+Scout extracts evidence-supported facts and suggests the category. Required absent, unreadable or conflicting facts remain unresolved. VAT stays blank when not explicitly stated and does not itself block progress. The employee can correct facts, categories and subcategories; corrected values survive later runs.
 
-When Astra asks “Was this Breakfast, Lunch or Dinner?”, it opens that expense's fields and receipt beside the chat question automatically. An **Open expense** action remains available for revisiting older questions or inbox items. Opening a question never edits financial data. Answering creates a new revision and reruns only the necessary checks.
+When Scout asks “Was this Breakfast, Lunch or Dinner?”, it opens that expense's fields and receipt beside the chat question automatically. An **Open expense** action remains available for revisiting older questions or inbox items. Opening a question never edits financial data. Answering creates a new revision and reruns only the necessary checks.
 
 ### Review and submit
 
 Show the original amount/currency, full GBP receipt amount, claim amount, excluded excess, applicable policy and outstanding issues. The employee explicitly reviews and submits a confirmed version. If some lines are not ready, offer a preview to submit eligible lines now or wait. Unsubmitted lines stay in the draft and remain invisible to the manager.
 
-The employee inbox receives submission confirmation identifying the submitted lines and amount; the manager inbox receives that submitted snapshot. Astra must not infer submission from a conversational acknowledgement.
+The employee inbox receives submission confirmation identifying the submitted lines and amount; the manager inbox receives that submitted snapshot. Scout must not infer submission from a conversational acknowledgement.
 
 ## 4. Supported expenses and financial behaviour
 

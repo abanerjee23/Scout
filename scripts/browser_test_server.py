@@ -20,6 +20,14 @@ def main():
                 "SCOUT_TEST_SCHEMA": isolated_schema(engine),
                 "APP_ORIGIN": "http://127.0.0.1:5173",
                 "SESSION_COOKIE_SECURE": "false",
+                "GOOGLE_CLIENT_ID": "",
+                "A1_ENABLED": "false",
+                "ELEVENLABS_API_KEY": "",
+                "MEAL_POLICY_APPROVED": "true",
+                "MEAL_POLICY_EFFECTIVE_DATE": "2026-10-01",
+                "MEAL_POLICY_ROUNDING": "ROUND_HALF_UP_LINE",
+                "GROUND_POLICY_APPROVED": "true",
+                "POLICY_QA_ENABLED": "false",
             }
         )
         worker = subprocess.Popen(

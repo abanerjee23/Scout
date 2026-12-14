@@ -10,7 +10,10 @@ from time import time_ns
 
 REGIONS = {"us", "us-central-1a", "us-east-1b", "eu-west-1a", "ca-central-1a"}
 MODELS = {"gpt-6-luna", "gpt-6.1-sol", "text-embedding-3-small"}
-PROMPTS = {"meal-a1-1", "meals-a1-1", "categories-a1-2", "policy-a3-1", "clauses-v1"}
+PROMPTS = {
+    "meal-a1-1", "meals-a1-1", "categories-a1-2", "categories-a1-3", "categories-a1-4",
+    "policy-a3-1", "clauses-v1"
+}
 SCHEMAS = {"0.1", "0.2", "policy-1", "embeddings-1"}
 OUTCOMES = {
     "complete",

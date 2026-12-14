@@ -1,3 +1,4 @@
+import { navigate } from './navigation';
 import { test, expect, type Page } from '@playwright/test';
 
 test.skip(!process.env.TEST_DATABASE_URL, 'TEST_DATABASE_URL is required for real PostgreSQL/API workspace tests');
@@ -12,7 +13,7 @@ async function propose(page: Page, message = description) {
 test('real report proposal, correction, confirmation, reload and manager privacy', async ({ page, context }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Employee', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Grade C · fixed demo profile')).toBeVisible();
+  await expect(page.locator('.w-identity small')).toHaveText('Manager');
   await propose(page);
   await expect(page.getByLabel('Report name', { exact: true })).toHaveValue('London expense report');
   await expect(page.getByLabel('Start date')).toHaveValue('2026-10-01');
@@ -27,14 +28,15 @@ test('real report proposal, correction, confirmation, reload and manager privacy
   const reportId = new URL(page.url()).searchParams.get('report');
   await page.reload();
   await expect(report.getByRole('heading', { name: 'Reviewed London workshop' })).toBeVisible();
-  await page.getByRole('button', { name: 'Manager', exact: true }).click();
+  await navigate(page, 'Manager');
   await expect(page.getByRole('heading', { name: 'No submitted reports' })).toBeVisible();
   await expect(page.getByText('Reviewed London workshop')).toHaveCount(0);
   const direct = await context.request.get(`/api/reports/${reportId}`, { headers: { 'X-Persona': 'employee' } });
   expect(direct.status()).toBe(403);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Manager', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Employee', exact: true }).click();
+  await navigate(page, 'Employee');
+  await navigate(page, 'Reviewed London workshop');
   await expect(report.getByRole('heading', { name: 'Reviewed London workshop' })).toBeVisible();
   await page.screenshot({ path: '../artifacts/local/phase1a-desktop.png', fullPage: true });
 });
@@ -77,9 +79,9 @@ test('an invalid session requires an explicit fresh start and cannot recover old
   await expect(page.getByRole('region', { name: 'Selected report' }).getByRole('heading', { name: 'London expense report' })).toBeVisible();
   await context.addCookies([{ name: 'unloop_demo', value: 'forged', url: 'http://127.0.0.1:5173' }]);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Start a new demo session' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start a new session' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'London expense report' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Start new demo session' }).click();
+  await page.getByRole('button', { name: 'Start new session' }).click();
   await expect(page.getByRole('button', { name: 'Employee', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect((await (await context.request.get('/api/reports')).json()).reports).toEqual([]);
 });
@@ -104,9 +106,42 @@ test('lost session cookie after prior use never silently creates a replacement s
   await context.clearCookies();
   let starts = 0; page.on('request', request => { if (request.url().endsWith('/api/session') && request.method() === 'POST') starts += 1; });
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Start a new demo session' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start a new session' })).toBeVisible();
   expect(starts).toBe(0);
-  await page.getByRole('button', { name: 'Start new demo session' }).click();
+  await page.getByRole('button', { name: 'Start new session' }).click();
   await expect(page.getByRole('button', { name: 'Employee', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(starts).toBe(1);
+});
+
+for (const mobile of [false, true]) test(`quiet shell preserves intake and renders navigable policy ${mobile ? 'mobile' : 'desktop'}`, async ({ page, context }) => {
+  await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 });
+  await page.goto('/');
+  await page.getByLabel('Describe your report').fill(description);
+  await navigate(page, 'Policy');
+  const policy = page.getByRole('region', { name: 'Policy sources' });
+  const source = await (await context.request.get('/api/policy')).json();
+  await expect(policy.getByRole('heading', { level: 3 })).toHaveCount(source.clauses.length);
+  await expect(policy.locator('details')).toHaveCount(0);
+  await expect(policy.getByRole('cell', { name: '£50', exact: true })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Policy sections' }).getByRole('link', { name: 'Meals', exact: true }).click();
+  await expect(page).toHaveURL(/#policy-section-MEAL$/);
+  await expect(policy.getByRole('heading', { name: 'Meals', exact: true })).toBeInViewport();
+  await navigate(page, 'Chat');
+  await expect(page.getByLabel('Describe your report')).toHaveValue(description);
+  await navigate(page, 'Integrations');
+  await expect(page.getByRole('heading', { name: 'Gmail', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Integrations', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'New Chat', exact: true }).click();
+  await expect(page.getByLabel('Describe your report')).toHaveValue('');
+  if (mobile) {
+    const toggle = page.getByRole('button', { name: 'Toggle navigation' });
+    await toggle.click();
+    await expect(page.getByRole('dialog', { name: 'Sidebar' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Close navigation' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Sidebar' })).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

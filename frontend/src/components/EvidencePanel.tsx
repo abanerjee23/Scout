@@ -57,7 +57,7 @@ export default function EvidencePanel({ report, session, source, refresh, onUplo
     try {
       const result = await api<{ documents: { duplicate: boolean }[] }>(`/reports/${report.id}/evidence`, { method: 'POST', csrf: session.csrfToken, body });
       const reused = result.documents.filter(document => document.duplicate).length;
-      setNotice(`Evidence saved to “${report.name}”. ${reused ? `${reused} existing document(s) reused. ` : ''}Originals retained; see validation status in the report. No expenses have been extracted.`);
+      setNotice(`Evidence saved to “${report.name}”. ${reused ? `${reused} existing document(s) reused. ` : ''}Ready to prepare in Expenses.`);
       onUploaded();
     } catch (problem) { failure(problem); } finally { setBusy(false); }
   }
@@ -71,8 +71,8 @@ export default function EvidencePanel({ report, session, source, refresh, onUplo
   }
 
   return <section className="w-evidence" aria-label={`${source === 'chat' ? 'Chat' : 'Workspace'} evidence`}>
-    <h3>{source === 'chat' ? 'Attach evidence in chat' : 'Report evidence'}</h3>
-    <p className="w-muted">For {report.name}. JPEG, PNG or PDF · 10 MiB/file · ten pages · ten files/batch.</p>
+    <h3>{source === 'chat' ? 'Add receipts' : 'Original receipts'}</h3>
+    <p className="w-muted">JPEG, PNG or PDF · Up to 10 files, 10 MiB each.</p>
     <form onSubmit={event => void upload(event)}>
       <label htmlFor={`evidence-${source}`}>{source === 'chat' ? 'Chat files' : 'Workspace files'}</label>
       <input id={`evidence-${source}`} type="file" accept="image/jpeg,image/png,application/pdf" multiple disabled={busy} onChange={event => { setFiles(Array.from(event.target.files ?? [])); setNotice(''); }}/>
@@ -89,7 +89,7 @@ export default function EvidencePanel({ report, session, source, refresh, onUplo
         {document.state === 'failed' && <><p className="w-muted">{document.failureCode}. Original retained; retry starts a new validation revision.</p><button className="w-text-button" disabled={busy} onClick={() => void retry(document.id)}>Retry validation</button></>}
         <a href={document.originalUrl}>Download original</a>
       </li>)}</ul>
-      <p className="w-muted">Validated means file checks passed. Select a receipt in Expenses for separate bounded extraction; amounts are never produced by file validation.</p>
+      <p className="w-muted">Select a receipt in Expenses to prepare its claim.</p>
     </>}
   </section>;
 }

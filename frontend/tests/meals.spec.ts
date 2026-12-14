@@ -1,3 +1,4 @@
+import { navigate } from './navigation';
 import { test, expect } from '@playwright/test';
 test.skip(!process.env.TEST_DATABASE_URL, 'Requires real disposable PostgreSQL');
 // Dedicated server has explicit fake model/FX adapters. Never live integration/quality proof.
@@ -41,8 +42,8 @@ for (const mobile of [false, true]) test(`explicit fake A1/FX: actual PostgreSQL
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const original = await expenses.getByRole('link', { name: 'Download original receipt' }).getAttribute('href');
   expect(await (await context.request.get('http://127.0.0.1:5174' + original)).body()).toEqual(png);
-  await page.getByRole('button', { name: 'Manager', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Manager', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await navigate(page, 'Manager');
+  await expect(page.getByRole('button', { name: 'Manager', exact: true, includeHidden: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(expenses).toHaveCount(0);
   expect((await context.request.get('http://127.0.0.1:5174' + original)).status()).toBe(403);
 });
@@ -74,7 +75,7 @@ test('real PostgreSQL cross-report original reuse retains notice and opens ownin
   await expenses.locator('#expense-confirm-facts').check();
   await expenses.getByRole('button', { name: 'Save corrections' }).click();
   await expect(expenses.getByText('£62.00', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'New report', exact: true }).click();
+  await page.getByRole('button', { name: 'New Chat', exact: true }).click();
   const second = await newReport(page);
   expect(second).not.toBe(first);
   expenses = await addReceipt(page, 'synthetic.png', 'image/png', png);
@@ -135,22 +136,24 @@ test('explicit fake A1: category correction opens Air fields, evidence pauses ca
   await expenses.getByRole('button', { name: 'Retry extraction', exact: true }).click();
   await expect(expenses.getByText('Compliant', { exact: false })).toBeVisible();
   await expect(expenses.locator('#expense-cabinClass')).toHaveValue('economy');
+  await navigate(page, 'Policy');
   await expect(page.getByRole('region', { name: 'Policy sources' })).toContainText('AIR-03');
+  await navigate(page, 'Chat');
 });
 
 test('explicit fake A3 and vectors: policy guidance opens exact approved passages without changing claim', async ({ page }) => {
   await page.goto('http://127.0.0.1:5174'); await newReport(page);
-  const help = page.getByRole('region', { name: 'Policy help' });
-  await help.getByLabel('Your policy question').fill('Can I claim a £62 dinner?');
-  await help.getByRole('button', { name: 'Ask policy', exact: true }).click();
+  const help = page.getByRole('region', { name: 'Scout chat' });
+  await help.getByLabel('Message Scout').fill('Can I claim a £62 dinner?');
+  await help.getByRole('button', { name: 'Send message', exact: true }).click();
   await expect(help.getByText('The claim is capped by the governing Meal allowance.', { exact: true })).toBeVisible({ timeout: 15000 });
-  await help.getByText('MEAL-03 · inspect passage', { exact: true }).click();
+  await help.getByText('Sources · 1', { exact: true }).click();
   await expect(help.locator('blockquote')).toContainText('full GBP receipt amount');
-  await expect(page.getByText('Prepared draft total: £0.00', { exact: false })).toBeVisible();
+  await expect(page.getByText('Prepared claim total: £0.00', { exact: false })).toBeVisible();
   await page.reload();
   await expect(help.getByText('The claim is capped by the governing Meal allowance.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Manager', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Manager', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await navigate(page, 'Manager');
+  await expect(page.getByRole('button', { name: 'Manager', exact: true, includeHidden: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(help).toHaveCount(0);
 });
 
@@ -177,7 +180,7 @@ for (const mobile of [false, true]) test(`real PostgreSQL partial approval and c
   await submission.getByLabel('I reviewed these selected GBP claims').check();
   await submission.getByRole('button', { name: 'Confirm and submit selected lines' }).click();
   await expect(submission.getByText('Pending submitted: £75.00', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Manager', exact: true }).click();
+  await navigate(page, 'Manager');
   const manager = page.getByRole('region', { name: 'Manager review' });
   const disputed = manager.locator('article').filter({ hasText: '£25.00' });
   await expect(disputed).toHaveCount(1);
@@ -192,7 +195,8 @@ for (const mobile of [false, true]) test(`real PostgreSQL partial approval and c
   await expect(manager.getByText('Approved: £50.00 · Pending submitted: £25.00')).toBeVisible();
   const before = await (await context.request.get('http://127.0.0.1:5174/api/review/reports')).json();
   const oldLine = before.reports[0].submissions[0].lines.find((line: { state: string }) => line.state === 'held');
-  await page.getByRole('button', { name: 'Employee', exact: true }).click();
+  await navigate(page, 'Employee');
+  await navigate(page, 'London');
   await expect(submission.getByText('Please verify this receipt total.')).toBeVisible();
   await submission.getByLabel('Response to manager').fill('I checked the original and corrected the amount to £20.');
   await submission.getByRole('button', { name: 'Send in-app response' }).click();
@@ -207,7 +211,7 @@ for (const mobile of [false, true]) test(`real PostgreSQL partial approval and c
   await submission.getByLabel('I reviewed these selected GBP claims').check();
   await submission.getByRole('button', { name: 'Confirm and submit selected lines' }).click();
   await expect(submission.getByText('Pending submitted: £20.00', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Manager', exact: true }).click();
+  await navigate(page, 'Manager');
   await manager.getByRole('button', { name: 'Select pending lines' }).click();
   await manager.getByRole('button', { name: 'Preview selected release' }).click();
   await expect(manager.getByRole('group', { name: 'Exact approval release · £20.00' })).toBeVisible();
@@ -218,8 +222,9 @@ for (const mobile of [false, true]) test(`real PostgreSQL partial approval and c
   expect(after.reports[0].submissions[0].lines.find((line: { id: string }) => line.id === oldLine.id).snapshot.calculation.claimGbp).toBe('25.00');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `../artifacts/local/phase5-manager-${mobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Employee', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Employee', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await navigate(page, 'Employee');
+  await navigate(page, 'London');
+  await expect(page.getByRole('button', { name: 'Employee', exact: true, includeHidden: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(submission.getByText('Approved: £70.00 · Pending submitted: £0.00')).toBeVisible();
   await expenses.getByRole('button', { name: 'Synthetic Kitchen', exact: false }).first().click();
   await expect(expenses.getByRole('button', { name: 'Save corrections' })).toBeDisabled();
@@ -244,4 +249,67 @@ test('employee optional GBP reduction preserves original amount and reopens save
   await expenses.getByRole('button', { name: 'Synthetic Kitchen', exact: false }).click();
   await expect(expenses.getByLabel('Optional reduced claim (GBP)')).toHaveValue('40.00');
   await expect(expenses.locator('#expense-originalAmount')).toHaveValue('62.00');
+});
+
+for (const mobile of [false, true]) test(`reference workbench navigation and manager policy ${mobile ? 'mobile' : 'desktop'} (fake providers)`, async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 });
+  await page.goto('http://127.0.0.1:5174');
+  await expect(page.getByRole('heading', { name: 'Unlearn traditional expenses.' })).toBeVisible();
+  await expect(page.getByLabel('Describe your report')).toBeVisible();
+  await page.screenshot({ path: `../artifacts/local/workbench-start-${mobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
+  await newReport(page);
+  await expect(page.getByLabel('Describe your report')).toHaveCount(0);
+  const expenses = await addReceipt(page, 'workbench-receipt.png', 'image/png', png);
+  await expect(expenses.locator('#expense-mealType')).toBeVisible();
+  await expenses.locator('#expense-mealType').selectOption('dinner');
+  await expenses.locator('#expense-confirm-facts').check();
+  await expenses.getByRole('button', { name: 'Save corrections' }).click();
+  await expect(expenses.getByText('£50.00', { exact: true })).toBeVisible();
+  const submission = page.getByRole('region', { name: 'Submission and review' });
+  await submission.getByRole('button', { name: 'Preview eligible submission' }).click();
+  await submission.getByLabel('I reviewed these selected GBP claims').check();
+  // Editing after a preview must clear its confirmation before a different amount is submitted.
+  await expenses.locator('#expense-originalAmount').fill('45.00');
+  await expenses.locator('#expense-confirm-facts').check();
+  await expenses.getByRole('button', { name: 'Save corrections' }).click();
+  await expect(submission.getByRole('button', { name: 'Confirm and submit selected lines' })).toHaveCount(0);
+  await expect(expenses.getByText('£45.00', { exact: true }).first()).toBeVisible();
+  await page.screenshot({ path: `../artifacts/local/workbench-expense-${mobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
+  await submission.getByRole('button', { name: 'Preview eligible submission' }).click();
+  await submission.getByLabel('I reviewed these selected GBP claims').check();
+  await submission.getByRole('button', { name: 'Confirm and submit selected lines' }).click();
+  await expect(submission.getByText('Pending submitted: £45.00', { exact: false })).toBeVisible();
+  await navigate(page, 'Manager');
+  await page.getByRole('button', { name: 'Ask policy about this line', exact: true }).click();
+  const help = page.getByRole('region', { name: 'Policy help' });
+  await expect(help).toContainText('Using the selected submitted line.');
+  await help.getByLabel('Your policy question').fill('What is the dinner cap?');
+  await help.getByRole('button', { name: 'Ask policy', exact: true }).click();
+  await expect(help.getByText('The claim is capped by the governing Meal allowance.', { exact: true })).toBeVisible({ timeout: 15000 });
+  await page.screenshot({ path: `../artifacts/local/workbench-manager-${mobile ? 'mobile' : 'desktop'}.png`, fullPage: true });
+  await navigate(page, 'Inbox');
+  await expect(page.getByRole('region', { name: 'Inbox' })).toContainText('review requested');
+  await navigate(page, 'Policy');
+  await expect(page.getByRole('heading', { name: 'Expense policy' })).toBeVisible();
+  await navigate(page, 'Review');
+  await expect(page.getByRole('region', { name: 'Manager review' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('policy questions work in the shared composer before a report exists (fake providers)', async ({ page, context }) => {
+  await page.goto('http://127.0.0.1:5174');
+  await page.getByRole('button', { name: 'Policy question', exact: true }).click();
+  await page.getByLabel('Message Scout').fill('What is the dinner cap?');
+  await page.getByRole('button', { name: 'Send message', exact: true }).click();
+  await expect(page.getByText('The claim is capped by the governing Meal allowance.', { exact: true })).toBeVisible({ timeout: 15000 });
+  expect((await (await context.request.get('http://127.0.0.1:5174/api/reports')).json()).reports).toEqual([]);
+  await page.getByRole('button', { name: 'New Chat', exact: true }).click();
+  await expect(page.getByText('The claim is capped by the governing Meal allowance.', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'What is the dinner cap?', exact: true }).click();
+  await page.reload();
+  await expect(page.getByText('The claim is capped by the governing Meal allowance.', { exact: true })).toBeVisible();
+  await page.getByText('Sources · 1', { exact: true }).click();
+  await page.getByRole('link', { name: 'Read current policy' }).click();
+  await expect(page.getByRole('region', { name: 'Policy sources' }).locator('#policy-MEAL-03')).toBeInViewport();
 });

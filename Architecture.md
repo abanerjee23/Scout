@@ -8,7 +8,7 @@ Status: Local expense preparation, policy guidance, submission, partial approval
 
 [Vision](Scout_Vision.md) governs product behaviour; [build plan](BUILD_PLAN.md) governs sequencing. This revision replaces Supabase employee/manager login, manual-only intake and required employee-led post-submission splitting. Previous designs and rendered diagrams are in [archive](archive/README.md). The map below reflects current responsibilities, not completed integrations.
 
-The user explicitly selected FastAPI/Python during Phase 1A, superseding the Flask framework references in the preserved build plan. [Phase 1A evidence](docs/validation/PHASE_1A_VALIDATION.md) records actual implementation, tests and external gates. Astra header intake is deterministic; no model is used in 1A.
+The user explicitly selected FastAPI/Python during Phase 1A, superseding the Flask framework references in the preserved build plan. [Phase 1A evidence](docs/validation/PHASE_1A_VALIDATION.md) records actual implementation, tests and external gates. Scout header intake is deterministic; no model is used in 1A.
 
 ## 1. System shape
 
@@ -16,7 +16,7 @@ One React interface, one Python/FastAPI codebase, a background worker, four boun
 
 ```mermaid
 flowchart TD
-    U[Employee and Manager toggle] --> UI[React: Astra chat, report, evidence, inbox]
+    U[Employee and Manager toggle] --> UI[React: Scout chat, report, evidence, inbox]
     UI --> API[FastAPI: demo sessions and authorized commands]
     API --> WF[Workflow, validation and decimal calculations]
     API --> GM[Gmail OAuth and bounded scan adapter]
@@ -36,7 +36,7 @@ flowchart TD
     UI -. user-reviewed context .-> T[Optional Teams launch]
 ```
 
-Code validates every model result and owns writes, arithmetic, eligibility and approvals. No general-purpose supervisor has authority to change workflow state. Gmail credentials and broad mailbox access belong to the server adapter, not Astra's model context.
+Code validates every model result and owns writes, arithmetic, eligibility and approvals. No general-purpose supervisor has authority to change workflow state. Gmail credentials and broad mailbox access belong to the server adapter, not Scout's model context.
 
 ## 2. Stack and implementation status
 
@@ -72,7 +72,7 @@ Manager view exposes only submitted snapshots and relevant approved/history view
 
 | Component | Authority |
 |---|---|
-| React workspace | Presents chat, report header, lines, receipt, policy sources and inbox; opens the relevant line when Astra asks; never decides eligibility |
+| React workspace | Presents chat, report header, lines, receipt, policy sources and inbox; opens the relevant line when Scout asks; never decides eligibility |
 | FastAPI API | Checks session/persona/object access and validates commands, files and external callbacks |
 | Workflow service | Owns expense/report revisions, submitted sets, questions, immutable approval releases and inbox/processing-ready events |
 | Calculation/validation service | Decimal amounts, date/currency validation, applicable fields, FX, caps, duplicates, claim totals and deterministic policy rules |
@@ -98,7 +98,7 @@ Specialists do not call one another freely. Code decides which runs; not every a
 1. Employee confirms report header; code creates a session-owned draft with predefined manager routing.
 2. Manual upload or explicitly authorized Gmail scan obtains evidence. Validate JPEG/PNG/PDF signature, bytes/pages and limits; store original bytes/provenance and queue work transactionally. Preserve failed/partial imports for recovery.
 3. Worker sends only the authorized candidate bundle to A1. Receipt text is untrusted content. Validate schema, identifiers, evidence references, dates/currency/decimals, applicable fields and locked human corrections.
-4. Persist accepted suggestions against the revision. Uncertain/absent required facts remain issues. Astra asks in chat and the UI automatically selects/opens the associated line and receipt. An inbox/history Open expense control returns to that same context. A response creates a revision, not a live suspended model session.
+4. Persist accepted suggestions against the revision. Uncertain/absent required facts remain issues. Scout asks in chat and the UI automatically selects/opens the associated line and receipt. An inbox/history Open expense control returns to that same context. A response creates a revision, not a live suspended model session.
 5. With sufficient facts, code reuses/fetches historical FX, computes full GBP value and permitted claim/excess, and checks deterministic rules against the applicable policy version.
 6. A2 explains supported findings using the same approved sources. Validate clause IDs and required-rule coverage; missing coverage cannot unlock submission. Persist results with input/source versions.
 7. Employee reviews saved output. Reopening retrieves stored values without model/rate calls. Corrections invalidate only dependent calculations and preserve locked human fields on re-extraction.

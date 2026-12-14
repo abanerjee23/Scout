@@ -1,0 +1,8 @@
+SYNTHETIC AIR INVOICE
+Demo Air
+Receipt date: 2026-10-01
+ONE-WAY: LHR to CDG
+Departure date: 2026-10-02
+CABIN: ECONOMY
+FINAL TOTAL: GBP 120.00
+VAT: not stated

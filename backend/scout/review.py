@@ -120,7 +120,21 @@ def eligible(db, item, policy):
 def preview_data(db, owner, report, policy):
     rows = expenses(db, owner, report.id)
     refresh_conflicts(db, owner.id, [meal_slot(row) for row in rows])
-    valid = [row for row in rows if eligible(db, row, policy)]
+    # An unchanged pending/held snapshot is already with the manager. Submitting it
+    # again must not supersede the manager's hold or erase the active discussion.
+    submitted = {
+        (line.expense_id, line.revision_id)
+        for line in db.scalars(
+            select(SubmittedLine).where(
+                SubmittedLine.session_id == owner.id,
+                SubmittedLine.state.in_(["pending", "held"]),
+            )
+        )
+    }
+    valid = [
+        row for row in rows
+        if eligible(db, row, policy) and (row.id, row.revision_id) not in submitted
+    ]
     data = [
         {
             "expenseId": str(row.id),
@@ -140,6 +154,7 @@ def preview_data(db, owner, report, policy):
         }
         for row in rows
         if row not in valid and row.state not in {"excluded", "approved"}
+        and (row.id, row.revision_id) not in submitted
     ]
     return {
         "reportId": str(report.id),
@@ -709,7 +724,13 @@ def release(body: ReleaseInput, request: Request, db: Db, owner: MutationOwner):
         for item in expenses(db, owner, report.id)
         if item.state not in {"approved", "excluded"}
     ]
-    report.status = "partially_approved" if remaining else "approved"
+    pending_review = db.scalar(
+        select(SubmittedLine.id).join(Submission).where(
+            Submission.report_id == report.id,
+            SubmittedLine.state.in_(["pending", "held", "returned"]),
+        ).limit(1)
+    )
+    report.status = "partially_approved" if remaining or pending_review else "approved"
     report.version += 1
     payload = {
         "type": "approval_release",

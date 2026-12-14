@@ -319,7 +319,8 @@ def authorize_scan(report_id: UUID, body: ScanConsent, request: Request):
             raise ApiProblem(
                 409,
                 "scan_limit",
-                "This demo session supports 50 scans; retained files remain available.",
+                "The scan limit for this workspace has been reached. "
+                "Previously imported files remain available.",
             )
         now = datetime.now(UTC)
         start, end = window(report)

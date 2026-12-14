@@ -1,0 +1,8 @@
+SYNTHETIC TEST RECEIPT
+Unloop Euro Kitchen
+Receipt date: 2026-10-01
+DINNER
+Food: EUR 70.00
+Service charge: EUR 5.00
+FINAL TOTAL: EUR 75.00
+VAT: not stated

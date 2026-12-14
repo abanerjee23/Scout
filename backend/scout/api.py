@@ -38,18 +38,18 @@ Db = Annotated[Session, Depends(database, scope="function")]
 def resolve_session(request: Request, db: Session, *, lock: bool) -> DemoSession:
     cookie = request.cookies.get(request.app.state.settings.cookie_name)
     if not cookie:
-        raise ApiProblem(401, "session_required", "Start a demo session to continue.")
+        raise ApiProblem(401, "session_required", "Start a session to continue.")
     if len(cookie) != 43:
-        raise ApiProblem(401, "invalid_session", "This demo session is invalid.", clear_cookie=True)
+        raise ApiProblem(401, "invalid_session", "This session is invalid.", clear_cookie=True)
     token_hash = hashlib.sha256(cookie.encode()).hexdigest()
     # Serialize persona switching and authorized actions/concurrent confirmations.
     query = select(DemoSession).where(DemoSession.token_hash == token_hash)
     owner = db.scalar(query.with_for_update() if lock else query)
     if owner is None:
-        raise ApiProblem(401, "invalid_session", "This demo session is invalid.", clear_cookie=True)
+        raise ApiProblem(401, "invalid_session", "This session is invalid.", clear_cookie=True)
     if owner.expires_at <= datetime.now(UTC):
         raise ApiProblem(
-            401, "session_expired", "Your demo session expired. Start a new one.", clear_cookie=True
+            401, "session_expired", "Your session expired. Start a new one.", clear_cookie=True
         )
     return owner
 
@@ -134,7 +134,7 @@ def health():
 @router.get("/readiness")
 def readiness(db: Db):
     version = db.scalar(text("SELECT version_num FROM alembic_version"))
-    if version != "0008_phase5_review":
+    if version != "0011_policy_chats":
         raise ApiProblem(503, "migration_required", "Apply the database migrations.")
     db.execute(select(DemoSession.id).limit(1))
     return {"service": "scout", "database": "ready", "schemaVersion": version}
@@ -154,7 +154,7 @@ def start_session(_body: EmptyInput, request: Request, response: Response, db: D
     db.execute(text("SELECT pg_advisory_xact_lock(781033)"))
     if db.scalar(select(func.count()).select_from(DemoSession)) >= 1000:
         raise ApiProblem(
-            503, "demo_capacity", "Demo session capacity reached; owner cleanup is required."
+            503, "workspace_capacity", "Workspace capacity reached. Contact the workspace owner."
         )
     settings = request.app.state.settings
     raw_token, now = secrets.token_urlsafe(32), datetime.now(UTC)
@@ -172,10 +172,10 @@ def start_session(_body: EmptyInput, request: Request, response: Response, db: D
     db.add_all(
         [
             DemoProfile(
-                session_id=owner.id, persona="employee", display_name="Demo employee", grade="C"
+                session_id=owner.id, persona="employee", display_name="Maya Chen", grade="C"
             ),
             DemoProfile(
-                session_id=owner.id, persona="manager", display_name="Demo manager", grade=None
+                session_id=owner.id, persona="manager", display_name="Jordan Ellis", grade=None
             ),
         ]
     )
@@ -258,7 +258,7 @@ def confirm_report(body: ConfirmationInput, response: Response, db: Db, owner: M
         db.scalar(select(func.count()).select_from(Report).where(Report.session_id == owner.id))
         >= 50
     ):
-        raise ApiProblem(409, "report_limit", "This demo session supports up to 50 reports.")
+        raise ApiProblem(409, "report_limit", "This workspace supports up to 50 reports.")
     report = Report(
         session_id=owner.id,
         employee_profile_id=profile.id,

@@ -41,7 +41,7 @@ TEST_LIMITS = A1Settings(
     # This shared, explicitly fake adapter drives up to 50 browser-test calls;
     # its reservation envelope must not exhaust before the fixture's call ceiling.
     Decimal("5"),
-    Decimal("2"),
+    Decimal("2.50"),
     Decimal("10"),
     24000,
     4000,
@@ -856,7 +856,7 @@ def test_migration_populated_upgrade_downgrade_reupgrade_and_immutable_policy(po
             command.upgrade(config, "head")
             command.check(config)
             assert (
-                db.scalar(text("SELECT version_num FROM alembic_version")) == "0008_phase5_review"
+                db.scalar(text("SELECT version_num FROM alembic_version")) == "0011_policy_chats"
             )
             db.execute(
                 text(
@@ -1316,7 +1316,7 @@ def test_human_confirmed_exclusion_restore_preserves_locked_facts(client, postgr
     "override",
     [
         {"A1_MAX_INPUT_TOKENS": "272001"},
-        {"A1_INPUT_USD_PER_MILLION": "1.99"},
+        {"A1_INPUT_USD_PER_MILLION": "2.49"},
         {"A1_OUTPUT_USD_PER_MILLION": "9.99"},
     ],
 )
@@ -1327,7 +1327,7 @@ def test_live_budget_rejects_underpriced_or_large_context_configuration(override
         "A1_MAX_CALLS": "100",
         "A1_MAX_SESSION_CALLS": "50",
         "A1_BUDGET_USD": "5",
-        "A1_INPUT_USD_PER_MILLION": "2.00",
+        "A1_INPUT_USD_PER_MILLION": "2.50",
         "A1_OUTPUT_USD_PER_MILLION": "10.00",
     }
     assert A1Settings.load(values).input_tokens == 24000

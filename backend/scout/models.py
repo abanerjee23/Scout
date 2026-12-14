@@ -516,6 +516,11 @@ class PolicyQuestion(Base):
             ondelete="CASCADE",
             name="policy_question_revision",
         ),
+        CheckConstraint(
+            "(report_id IS NULL AND conversation_id IS NOT NULL) OR "
+            "(report_id IS NOT NULL AND conversation_id IS NULL)",
+            name="policy_conversation_scope",
+        ),
         CheckConstraint("attempts BETWEEN 0 AND 3", name="policy_question_attempts"),
         CheckConstraint(
             "(state = 'processing' AND lease_token IS NOT NULL AND lease_until IS NOT NULL) "
@@ -528,13 +533,24 @@ class PolicyQuestion(Base):
             name="policy_question_state",
         ),
         CheckConstraint("mode IN ('rag','fullContext')", name="policy_question_mode"),
+        CheckConstraint(
+            "report_id IS NOT NULL OR (expense_id IS NULL AND submitted_line_id IS NULL "
+            "AND persona = 'employee')",
+            name="policy_general_context",
+        ),
+        CheckConstraint("persona IN ('employee','manager')", name="policy_question_persona"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    session_id: Mapped[UUID]
-    report_id: Mapped[UUID]
+    session_id: Mapped[UUID] = mapped_column(
+        ForeignKey("demo_sessions.id", ondelete="CASCADE", name="policy_session_owner")
+    )
+    report_id: Mapped[UUID | None]
+    conversation_id: Mapped[UUID | None]
     expense_id: Mapped[UUID | None] = mapped_column(ForeignKey("expenses.id", ondelete="CASCADE"))
     expense_revision_id: Mapped[UUID | None]
     request_id: Mapped[UUID]
+    persona: Mapped[str] = mapped_column(String(16), default="employee", server_default="employee")
+    submitted_line_id: Mapped[UUID | None] = mapped_column(ForeignKey("submitted_lines.id"))
     question: Mapped[str] = mapped_column(String(800))
     policy_version: Mapped[str] = mapped_column(ForeignKey("meal_policy_versions.id"))
     state: Mapped[str] = mapped_column(String(16), default="queued")
@@ -737,3 +753,10 @@ class InboxEvent(Base):
     payload: Mapped[dict] = mapped_column(JSON)
     read: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class VoiceUsage(Base):
+    __tablename__ = "voice_usage"
+    key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    seconds: Mapped[int] = mapped_column(default=0)
+    calls: Mapped[int] = mapped_column(default=0)

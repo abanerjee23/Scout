@@ -333,6 +333,7 @@ def test_actual_migration_is_repeatable_and_matches_models(postgres):
         "processing_ready",
         "review_questions",
         "inbox_events",
+        "voice_usage",
     }
     config = Config(str(ROOT / "alembic.ini"))
     with engine.begin() as connection:

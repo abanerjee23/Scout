@@ -4,7 +4,7 @@
 
 Date: 7 October 2026 (Europe/London).
 
-Scope: server-owned demo sessions/personas, deterministic Astra report proposal/review/confirmation, PostgreSQL-backed report list/read/reopen. Backend is **FastAPI/Python**, explicitly requested by the user after the audit. One implementation agent, branch `codex/phase-1a`, no manual worktree.
+Scope: server-owned demo sessions/personas, deterministic Scout report proposal/review/confirmation, PostgreSQL-backed report list/read/reopen. Backend is **FastAPI/Python**, explicitly requested by the user after the audit. One implementation agent, branch `codex/phase-1a`, no manual worktree.
 
 **Result: Phase 1A implementation, local PostgreSQL gates, hosted CI and live Supabase isolated-schema validation are VERIFIED at `8a88ac5eb3c1c41954f7a93654576df18a163e05`. Deployment remains separate.** Phases 1B/1C and later are not started by this increment. Cloud environment/review setup is a separate gate.
 
@@ -17,7 +17,7 @@ Starting baseline: `5fa19ba` (tested Phase 0 source and audit, established local
 - `api.py`: authorized session/persona/proposal/confirmation/list/read routes; health/readiness separate.
 - `intake.py`: strict Pydantic input validation and deterministic bounded parsing; no model call.
 - `backend/migrations/versions/0001_phase1a.py`: actual Alembic migration; no future evidence/jobs/Gmail/approval tables.
-- `frontend/src/components/`: Astra intake, private report list, saved report workspace. Invalid/expired session and stale persona failures clear private UI state. URL selection is re-authorized by the API.
+- `frontend/src/components/`: Scout intake, private report list, saved report workspace. Invalid/expired session and stale persona failures clear private UI state. URL selection is re-authorized by the API.
 - `frontend/src/SyntheticPreview.tsx`: labelled expected-value preview at `/?preview=1`, separate from persisted reports.
 
 ## Acceptance evidence matrix
@@ -83,7 +83,7 @@ Fresh screenshots are generated and ignored at `artifacts/local/phase1a-desktop.
 {"status":"passed","mode":"live_supabase","project":"lchwjzunjqtakjdnzrze","tls":true,"migration":"0002_phase1a_hardening","http_restart_ownership_grade":true,"schema_cleanup":true}
 ```
 
-Hosted backend **152 passed, zero skips** and Chromium **7 passed, zero skips**; Ruff, build, fixture integrity and worker checks passed. This proves synthetic isolated-schema persistence over client TLS, migration, explicit confirmation, list/re-fetch, process restart, ownership/persona/fixed-grade boundaries and cleanup against the live provider. It does not prove a deployed UI, production operation or public-schema migrations. Astra header intake remains deterministic; no live model was called. Phase 1B/1C are not implemented.
+Hosted backend **152 passed, zero skips** and Chromium **7 passed, zero skips**; Ruff, build, fixture integrity and worker checks passed. This proves synthetic isolated-schema persistence over client TLS, migration, explicit confirmation, list/re-fetch, process restart, ownership/persona/fixed-grade boundaries and cleanup against the live provider. It does not prove a deployed UI, production operation or public-schema migrations. Scout header intake remains deterministic; no live model was called. Phase 1B/1C are not implemented.
 
 After success the owner set `RUN_SUPABASE_SMOKE=false`; the repository secret remains private. Subsequent documentation pushes intentionally skip the live job while ordinary CI runs. Earlier failures and local-only results below are historical evidence, not outstanding provider blockers. Deployment and its production configuration remain separate work; PR #1 stays draft and unmerged.
 
